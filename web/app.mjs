@@ -12,6 +12,7 @@ import {handoffButtons,handoffAction} from './handoff.mjs'
 import {uploadChoices,intakeAction,copyAnswers} from './intake.mjs'
 import {releasable,extensionPacket,attachments} from './disclosure.mjs'
 import {browserAgent,launcher} from './agent.mjs'
+import {status as cloudStatus,cloudEnabled} from './gateway-client.mjs'
 
 const $=s=>document.querySelector(s)
 const app=$('#app'),modal=$('#modal'),toast=$('#toast')
@@ -118,6 +119,16 @@ function openBook(id,row){
  close();u={...fresh(),page:'review',drawer:innerWidth>900,active:b.rows[0].row};render(false)
  if(row&&b.rows.some(r=>r.row===Number(row)))focusRow(Number(row))
 }
+async function modelStatus(){
+ const line=$('[data-model-status]')
+ if(!line)return
+ const value=await cloudStatus().catch(()=>null)
+ if(!line.isConnected)return
+ if(!cloudEnabled()){line.textContent='Cloud models are off in agent settings. Everything runs on this device.';return}
+ if(!value){line.textContent='Cloud allowance unavailable here. On-device models stay available.';return}
+ const g=value.tiers?.groq,w=value.tiers?.['workers-ai']
+ line.textContent=`Today: Groq ${g?.available?(g.remaining??'?')+' requests left':'unavailable'} · Workers AI ${w?.available?(w.neuronsLeft??'?')+' Neurons left':'unavailable'} · on-device always on.`
+}
 function render(preserve=true){
  const pos=preserve?$('.review-scroll')?.scrollTop||$('.content')?.scrollTop:0
  if(b&&voice.isOpen()){
@@ -142,6 +153,8 @@ function render(preserve=true){
  app.className=(u.page==='review'&&!u.expand||u.collapsed?'compact ':'')+(u.expand?'expanded':'')
  app.innerHTML=side(db,u.page)+`<main id="main">${b?content:`<header class="top">${tiny('toggle','Show navigation','menu')}<b>${esc(title)}</b>${db.engine?.includes('fallback')?'<span class="red">Lexical fallback · check model installation</span>':''}</header><div class="content">${content}</div>`}</main>`
  icons()
+ app.dataset.state=db.books.length?'ready':'empty'
+ if(u.page==='settings')modelStatus()
  const el=$('.review-scroll')||$('.content')
  if(el)el.scrollTop=pos||0
  voice.sync()
@@ -581,6 +594,6 @@ async function start(){
     $('#agent-target').value=target
     if(focus)$('#mission').focus()
   }
- }catch(e){app.innerHTML=`<div class="empty"><h2>Could not open Folio</h2><p>${esc(e.message)}</p></div>`;console.error(e)}
+ }catch(e){app.dataset.state='error';app.innerHTML=`<div class="empty">${icon('circle-alert')}<h2>Could not open Folio</h2><p>${esc(e.message)}</p><a class="btn" href="/">Reload</a></div>`;icons();console.error(e)}
 }
 start()

@@ -6,42 +6,50 @@ Folio Respond
 
 ## Elevator pitch
 
-Tell Folio to fill a buyer’s security form. It checks each field against your policies and stops where the evidence runs out.
+Tell Folio to fill a buyer's security questionnaire. Its agent fills each field from your own policies, quotes the source, stops where the evidence runs out and leaves every approval to you.
 
-## About
+## The founder task
 
-A prospect sends an Excel security questionnaire before they can buy. The founder has to search company policies, check which claims the sources actually support, and keep the answers current as policies change. Folio Respond finds eligible evidence and drafts answers with the source beside each claim. It returns a reviewed copy of the buyer’s workbook.
+Before a deal closes, a buyer sends a security questionnaire as an Excel file or a web portal. The founder searches company policies for each question, checks that the source really supports the claim, types the answer and has to keep it current when a policy changes. It is repetitive work where one wrong claim, such as citing a cloud provider's SOC 2 report as your own, can cost the deal.
 
-Try the fictional SOC 2 question. Folio finds the hosting provider's evidence and flags that the vendor's own SOC 2 Type II report still needs verification. Record that gap and download the reviewed workbook. Then change the retention policy from 30 to 45 days. Folio queues the two affected answers across the seeded questionnaires. Unrelated approvals stay in place.
+## What Folio does
 
-## Try it and inspect the source
+Press **Ctrl+Space** (or **Ctrl+K**) and a command bar appears at the top of the page. Type or say "Fill this questionnaire using my policies". Folio acts on a local plan at once while a cloud model refines it. Its own cursor scans the form, ranks the evidence and fills seven of the eight sample fields, with a ring on the active field and a short note on what it is doing. The eighth, a SOC 2 question, stays blocked: the only report belongs to the hosting provider, not to the company.
 
-Say “Fill the form” or click **Run agent**. On the sample, Folio checks eight questions, writes seven answers into an editable local form, reads each value back and leaves the audit field blank. Inspect the source, pause the run or undo the agent’s writes. Choose **Review drafts** to make the final decisions. The optional Chrome extension requires an extra confirmation before inserting reviewed answers on a real buyer website.
+Move your mouse and the agent pauses, then resumes when you stop. **Stop** or **Esc** twice ends the task. **Show me** points at each field with the proposed answer and source without writing anything. **Review drafts** hands the result to the founder, who approves each claim, records the gap and downloads a reviewed copy of the buyer's workbook. Change the retention policy from 30 to 14 days in **Documents**, and Folio reopens exactly the two answers that cite it across two questionnaires.
 
-[Free browser demo](https://folio-respond-hetic-26.huynhthanh.workers.dev) · [Public source repository](https://github.com/ducvuathuduc/folio-respond) · [Local installation instructions](https://github.com/ducvuathuduc/folio-respond#run-locally) · [Architecture diagram](https://github.com/ducvuathuduc/folio-respond/blob/main/docs/ARCHITECTURE.md)
-
-Open **Vendor Risk Assessment**, compare the retention draft with its cited policy, approve the supported claims and record the audit gap. Complete and download the workbook. Check the retention answer in **Security!C3** and the audit gap in **Security!C5**. Change the policy in **Documents** to 45 days, open **Needs re-review**, approve the revised answer and download again.
+[Free browser demo, no login](https://folio-respond-hetic-26.huynhthanh.workers.dev) · [Public source repository](https://github.com/ducvuathuduc/folio-respond) · [Install and test instructions](https://github.com/ducvuathuduc/folio-respond/tree/feat/skydive-agent#run-locally) · [Architecture diagram](https://github.com/ducvuathuduc/folio-respond/blob/feat/skydive-agent/docs/ARCHITECTURE.md)
 
 ## Human Judgment
 
-For a quick test, choose **Change policy** in the sample workspace and enter your own number of days. Folio reports which cells depend on that document. The displayed milliseconds measure only the refresh. **Voice review** accepts real speech or a bundled command recording. Three unchanged demo passages have labeled, pre-rendered Kokoro playback at normal speed. Change the speed or response to trigger live synthesis.
-
-Folio finds and ranks source excerpts, proposes wording and flags unsupported claims. The reviewer verifies company scope, source currency and wording before approving an answer or recording a gap. Voice commands can navigate and stage edits. Approval, gap confirmation and export stay on screen. The reviewer chooses what to send to the customer.
+The agent drafts and the founder decides, and the code enforces it. The agent's cursor refuses to click approve, export, copy or submit; it points at those buttons and says "Your decision". Commands that ask it to send, share or submit are refused. Export stays locked until every row has a human decision. The founder's own edits are never overwritten, and Undo reverts only the agent's unchanged writes. The cloud model can only narrow what the local plan allows, and any model output about approving or sending becomes a refusal. On real buyer portals, the Chrome extension needs an explicit approval before it fills anything, and Folio never presses Submit.
 
 ## Time-Saved Report
 
-On the eight-question example, one command replaces seven individual field insertions. In two sets of five warm Chromium runs, median scan-to-readback times were 237 and 246 milliseconds. Initial workspace preparation took 29.6 and 43.7 seconds. These are machine measurements. They exclude the founder’s review. [Reproduction and raw timings](https://github.com/ducvuathuduc/folio-respond/blob/main/docs/BROWSER-AGENT.md)
+Measured in Chromium on the eight-question sample (`tests/agent_measure.py`, 18 December 2026 (Windows laptop, headless Chromium 160, local `wrangler dev` 4.176.0 with the real Groq Free and Workers AI tiers)):
 
-The seeded set has 16 rows across three workbooks. The retention revision puts two answers in the review queue, one each in **Vendor Risk Assessment** and **Data Protection Review**. Both write to **Security!C3**.
+| | Before: manual path | After: Folio agent |
+|---|---:|---:|
+| User actions | 21 | 1 |
+| Time | 33.5 s, scripted at machine speed (a person is slower) | 2,597 ms median, scan to verified read-back |
+| First visible action | n/a | 7 ms typed, 17 ms spoken, counted from the first partial transcript |
 
-For the two-answer update, an illustrative Excel Ctrl+F baseline is 20 seconds to find both rows plus 30 seconds to edit and verify them. Folio’s estimate is 15 seconds to save the revised evidence and open the queue plus the same 30 seconds for editing and verification. That is 50 versus 45 seconds under those assumptions. Ctrl+F ties at 15 seconds of search and wins below that. The row count is from the fixtures. The times are estimates that exclude setup, first review and the common download step.
+A policy change sends exactly 2 of the 16 seeded answers back to review; the other 14 stay approved. These are machine measurements on one fixture. They exclude the founder's review, which Folio keeps on purpose, and founder time with real users has not been measured. [Method and details](https://github.com/ducvuathuduc/folio-respond/blob/feat/skydive-agent/docs/HETIC.md#time-saved-report)
 
 ## AI Disclosure Statement
 
-The judge build uses four open-weight roles with zero external inference calls. Sentence Transformers’ MiniLM-L6-v2 ranks up to four excerpts per question, up to 16 pairs per batch, using a 23 MB q8 model in the web edition. Google’s FLAN-T5-small optionally proposes an answer with one encoder pass and up to 40 decoder steps, then checks it against the source. OpenAI Whisper tiny.en transcribes one clip per request, with an 18-second microphone limit and a 30-second limit for imported audio. Hexgrad Kokoro-82M v1.0 reads evidence aloud with typically one local inference pass per short excerpt, with Misaki JS for local pronunciation including its POS tagger and BART fallback. ONNX Runtime Web runs the models on device, with Transformers.js for Whisper. Cloudflare serves the static files. No paid inference plan, credits, API key or login is required.
+The agent runs only on open-weight models and free tiers. No paid credits, paid API plan or subscription is used at runtime.
 
-OpenAI Codex and Codex agent roles assisted with research, architecture, implementation, tests, review, documentation and demo preparation. Exact underlying model versions were not recorded for every role. Web search, TinyFish, Context7, Playwright, openpyxl, FFmpeg and Cloudflare Wrangler supported development and verification. Screenplay captured the silent app walkthrough. The separate read-back clip uses only the actual app’s Kokoro playback. A separate private Cartesia SDK experiment used neutral synthetic content for one TTS/STT check. Cartesia is outside the judge build and the public app has no Cartesia connection. [Full model cards, usage and reproduction details](https://github.com/ducvuathuduc/folio-respond/blob/main/docs/HETIC.md#ai-disclosure-statement)
+- **openai/gpt-oss-120b** (Apache-2.0) on the **Groq Free tier** understands commands, plans and narrates steps and proposes grounded drafts. Folio stops at 95 of the 100 free requests per day.
+- The same model on **Cloudflare Workers AI** answers when Groq is rate limited, slow or out of budget, inside the free 10,000 Neurons per day. Because the project's Cloudflare account is on Workers Paid ($5 a month) for hosting, a hard cap stops Workers AI at 8,000 Neurons per day so the free allocation is never exceeded. Every feature used also exists on Workers Free.
+- **On device**: MiniLM-L6-v2 ranks evidence, FLAN-T5-small optionally drafts, Whisper tiny.en transcribes speech and Kokoro-82M reads evidence aloud, all through ONNX Runtime Web. If both cloud tiers are unavailable, Folio continues on the device and the badge says **On-device**.
+- Per fill run (one typed command, nothing cached): 2 model calls, 1,067 input and 421 output tokens, about 63 Workers AI Neurons when that tier answers (computed from the tokens). Groq round trip 857 ms median, Workers AI 3,956 ms.
+- **Cartesia** is not used at runtime because the owner's Cartesia plan is paid. A disabled private experiment stays outside the judge build.
+
+**AI-assisted building.** ChatGPT helped brainstorm the specs. OpenAI Codex agents built the first version. Kiro agents on Anthropic Claude models did the final audit, the LLM gateway, the agent behaviour, streaming voice, the redesign, tests and documentation. Web search, TinyFish, Context7, Playwright, openpyxl, FFmpeg and Cloudflare Wrangler supported development. The interaction model follows the public description of OpenAI's Skydive and is a clean-room reimplementation with no OpenAI code or assets. [Full disclosure table](https://github.com/ducvuathuduc/folio-respond/blob/feat/skydive-agent/docs/HETIC.md#ai-disclosure-statement)
 
 ## Responsible AI
 
-The demo uses fictional organizations, workbooks and policies. Imported files and voice clips are processed in the browser. Workspace data stays in the local browser profile. Users of the same profile may be able to access it. Keyword and ranking rules favor explicit English phrasing. Accent, audio quality, scanned documents, unfamiliar wording and complex spreadsheets can reduce coverage. A relevant quotation can still be outdated or apply to the wrong company. Review the source before making a claim, and record a gap when the evidence cannot support it.
+Documents, workbooks and audio stay in the browser. With cloud models on, Folio sends only the command (up to 400 characters), the question labels and custom instructions, and for drafts one already-eligible quote per question. It never sends whole files. Groq does not train on API data; without Zero Data Retention it may log inputs and outputs for up to 30 days for reliability and abuse monitoring, in the US. Workers AI keeps no inference data and does not train on it. Folio caches model responses at the edge for 24 hours. Clearing **Use free cloud models for planning** in the agent settings turns cloud models off. The API key is a server secret and never reaches the browser.
+
+Limitations: the evidence rules and speech model favour explicit English. Accents, scans and complex workbooks reduce coverage. A relevant quote can still be stale or about the wrong company. On a 429, a timeout or the daily cap, Folio falls back to the next tier and finally to the device, and says so on screen. A qualified reviewer stays responsible for every claim. [Data handling, failure cases and sources](https://github.com/ducvuathuduc/folio-respond/blob/feat/skydive-agent/docs/HETIC.md#responsible-ai)

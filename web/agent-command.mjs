@@ -84,3 +84,31 @@ export function inScope(question, scope) {
  if (privacyQuestion.test(phrase)) return scope === 'privacy'
  return scope === 'security'
 }
+
+const showLead = /^(?:please )?(?:show me|guide me|walk me through|point me to|point at|where (?:do|should|can) i|chi cho toi|huong dan toi)(?: (?:how|where) to| to)?\b ?/
+const showTarget = /\b(?:questions?|forms?|answers?|gaps?|fields?|where|cau hoi|bieu mau)\b/
+const pages = { home: 'home', questionnaires: 'home', documents: 'documents', document: 'documents', knowledge: 'knowledge', 'knowledge base': 'knowledge', tasks: 'tasks', task: 'tasks', settings: 'settings' }
+const navigation = /^(?:please )?(?:open|go to|go back to|take me to|navigate to|switch to)(?: the)? (home|questionnaires|documents?|knowledge(?: base)?|tasks?|settings)(?: page| tab)?$/
+
+// Skydive-style intent on top of planCommand: adds "show me" mode and app navigation.
+// planCommand stays the evidence gate: anything it blocks stays blocked here.
+export function planIntent(text) {
+ const base = planCommand(text)
+ if (base.action === 'blocked') return { ...base, mode: 'do', target: null }
+ const phrase = normalize(typeof text === 'string' ? text : '').replace(/\s+/g, ' ')
+ if (/^(?:please )?(?:pause|wait|hold on|tam dung)(?: (?:the )?(?:task|agent|run))?(?: please)?$/.test(phrase)) return { action: 'pause', scope: 'all', mode: 'do', target: null }
+ const nav = phrase.match(navigation)
+ if (nav) return { action: 'navigate', scope: 'all', mode: 'do', target: pages[nav[1]] ?? null }
+ const lead = phrase.match(showLead)
+ if (lead) {
+  const rest = phrase.slice(lead[0].length).trim()
+  const inner = rest ? planCommand(rest) : { action: 'unknown', scope: 'all' }
+  if (inner.action === 'blocked') return { ...inner, mode: 'do', target: null }
+  if (inner.action === 'run' || inner.action === 'inspect') return { action: 'run', scope: inner.scope, mode: 'show', target: null }
+  if (!rest || showTarget.test(rest)) {
+   const scope = requestScopes.find(([, pattern]) => pattern.test(rest))?.[0] ?? 'all'
+   return { action: 'run', scope, mode: 'show', target: null }
+  }
+ }
+ return { ...base, mode: 'do', target: null }
+}

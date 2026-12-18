@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="Inter, 'Segoe UI', Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Folio Respond architecture</title>
+  <desc id="d">The founder's browser runs the command bar, local plan, agent loop, evidence checks and human gates. A same-origin Cloudflare Worker gateway with a Durable Object budget calls Groq Free, then Workers AI within its free allocation, and otherwise the agent continues on the device.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#23553a"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="1000" fill="#f4f5f3"/>
+
+  <!-- Header -->
+  <g transform="translate(70 54) scale(1.06)">
+    <rect width="32" height="32" fill="#d1ebd4" rx="5"/>
+    <path fill="#193920" d="M5 22V12l5-5h7l-6 7v8zm9 3V15l7-8h6v9l-8 9z"/>
+  </g>
+  <text x="117" y="80" font-size="24" font-weight="600" fill="#17251c">Folio Respond</text>
+  <text x="1530" y="80" font-size="18" font-weight="500" fill="#3c4b42" text-anchor="end">HETIC 2026  /  Agent and gateway architecture</text>
+  <text x="70" y="168" font-size="46" font-weight="700" fill="#17251c" letter-spacing="-1">One command, free model tiers, human decisions</text>
+  <text x="70" y="214" font-size="21" fill="#46564c">The agent acts on a local plan at once. An open-weight model on a free tier refines it. The founder decides.</text>
+
+  <!-- Browser panel -->
+  <rect x="70" y="260" width="900" height="600" rx="24" fill="#e8efea" stroke="#b9cbbf" stroke-width="2"/>
+  <text x="100" y="302" font-size="19" font-weight="600" fill="#23553a">Inside the founder's browser</text>
+  <text x="940" y="302" font-size="15" fill="#3c4b42" text-anchor="end">On device: Whisper tiny.en · MiniLM · FLAN-T5 · Kokoro</text>
+
+  <g font-size="15" fill="#46564c">
+    <rect x="100" y="330" width="200" height="210" rx="14" fill="#ffffff" stroke="#d6e0d9"/>
+    <text x="118" y="366" font-size="20" font-weight="600" fill="#17251c">1  Command</text>
+    <text x="118" y="398" font-size="16" font-weight="600" fill="#17251c">Command bar</text>
+    <text x="118" y="424">Ctrl+Space or Ctrl+K.</text>
+    <text x="118" y="448">Type it, or say it.</text>
+    <text x="118" y="472">Whisper transcribes</text>
+    <text x="118" y="496">on the device.</text>
+
+    <rect x="313" y="330" width="200" height="210" rx="14" fill="#ffffff" stroke="#d6e0d9"/>
+    <text x="331" y="366" font-size="20" font-weight="600" fill="#17251c">2  Local plan</text>
+    <text x="331" y="398" font-size="16" font-weight="600" fill="#17251c">Acts at once</text>
+    <text x="331" y="424">Parser and scope</text>
+    <text x="331" y="448">rules start the run.</text>
+    <text x="331" y="472">Send, share and</text>
+    <text x="331" y="496">submit are refused.</text>
+
+    <rect x="526" y="330" width="200" height="210" rx="14" fill="#ffffff" stroke="#d6e0d9"/>
+    <text x="544" y="366" font-size="20" font-weight="600" fill="#17251c">3  Agent loop</text>
+    <text x="544" y="398" font-size="16" font-weight="600" fill="#17251c">Its own cursor</text>
+    <text x="544" y="424">Scans the form,</text>
+    <text x="544" y="448">ranks evidence with</text>
+    <text x="544" y="472">MiniLM, fills and</text>
+    <text x="544" y="496">reads values back.</text>
+
+    <rect x="739" y="330" width="200" height="210" rx="14" fill="#ffffff" stroke="#d6e0d9"/>
+    <text x="757" y="366" font-size="20" font-weight="600" fill="#17251c">4  Evidence</text>
+    <text x="757" y="398" font-size="16" font-weight="600" fill="#17251c">Quote or block</text>
+    <text x="757" y="424">Entity, scope and</text>
+    <text x="757" y="448">expiry, plus the</text>
+    <text x="757" y="472">source span. Gaps</text>
+    <text x="757" y="496">stay empty.</text>
+  </g>
+
+  <rect x="100" y="560" width="839" height="170" rx="14" fill="#23553a"/>
+  <text x="128" y="600" font-size="22" font-weight="600" fill="#ffffff">5  Human gates</text>
+  <text x="128" y="636" font-size="17" font-weight="600" fill="#ffffff">Review drafts  ·  Approve each claim  ·  Record a gap  ·  Export the workbook</text>
+  <text x="128" y="666" font-size="16" fill="#e3efe6">The agent's cursor will not click these controls. It points at them and says "Your decision."</text>
+  <text x="128" y="694" font-size="16" fill="#e3efe6">Moving the mouse pauses the agent. Stop or Esc twice ends it. Founder edits are never overwritten.</text>
+
+  <rect x="100" y="750" width="839" height="90" rx="14" fill="#ffffff" stroke="#d6e0d9"/>
+  <text x="128" y="786" font-size="18" font-weight="600" fill="#17251c">IndexedDB workspace</text>
+  <text x="128" y="814" font-size="16" fill="#46564c">Documents, workbooks, audio and approvals never leave the browser.</text>
+
+
+  <!-- Cloudflare panel -->
+  <rect x="1010" y="260" width="520" height="600" rx="24" fill="#eceff2" stroke="#c3cad1" stroke-width="2"/>
+  <text x="1040" y="302" font-size="19" font-weight="600" fill="#2b3a48">Cloudflare Worker</text>
+  <text x="1500" y="302" font-size="15" fill="#3c4b42" text-anchor="end">same origin · /api/llm/*</text>
+
+  <rect x="1040" y="330" width="460" height="150" rx="14" fill="#ffffff" stroke="#d5dbe1"/>
+  <text x="1062" y="366" font-size="20" font-weight="600" fill="#17251c">LLM gateway</text>
+  <g font-size="15" fill="#46564c">
+    <text x="1062" y="396">Validates the JSON and the origin, caches answers</text>
+    <text x="1062" y="420">for 24 h and tries the tiers in order. The model can</text>
+    <text x="1062" y="444">only narrow the local plan. The Groq key is a Worker</text>
+    <text x="1062" y="468">secret and never reaches the browser.</text>
+  </g>
+
+  <rect x="1040" y="498" width="460" height="118" rx="14" fill="#ffffff" stroke="#d5dbe1"/>
+  <text x="1062" y="532" font-size="18" font-weight="600" fill="#17251c">Daily budget · Durable Object</text>
+  <g font-size="15" fill="#46564c">
+    <text x="1062" y="556">Groq: at most 95 requests a day</text>
+    <text x="1062" y="578">Workers AI: hard cap 8,000 of 10,000 free Neurons</text>
+    <text x="1062" y="600">Each browser: 6 calls a minute, 40 a day</text>
+  </g>
+
+  <g font-size="14" fill="#46564c">
+    <rect x="1040" y="630" width="140" height="210" rx="14" fill="#ffffff" stroke="#d5dbe1"/>
+    <text x="1058" y="660" font-size="13" font-weight="600" fill="#5f6d78">TIER 1</text>
+    <text x="1058" y="688" font-size="17" font-weight="600" fill="#17251c">Groq Free</text>
+    <text x="1058" y="714">gpt-oss-120b</text>
+    <text x="1058" y="736">open weights</text>
+    <text x="1058" y="758">3.5 s timeout</text>
+
+    <rect x="1200" y="630" width="140" height="210" rx="14" fill="#ffffff" stroke="#d5dbe1"/>
+    <text x="1218" y="660" font-size="13" font-weight="600" fill="#5f6d78">TIER 2</text>
+    <text x="1218" y="688" font-size="17" font-weight="600" fill="#17251c">Workers AI</text>
+    <text x="1218" y="714">gpt-oss-120b</text>
+    <text x="1218" y="736">on 429 or</text>
+    <text x="1218" y="758">timeout,</text>
+    <text x="1218" y="780">free allocation</text>
+
+    <rect x="1360" y="630" width="140" height="210" rx="14" fill="#ffffff" stroke="#d5dbe1"/>
+    <text x="1378" y="660" font-size="13" font-weight="600" fill="#5f6d78">TIER 3</text>
+    <text x="1378" y="688" font-size="17" font-weight="600" fill="#17251c">On device</text>
+    <text x="1378" y="714">local plan</text>
+    <text x="1378" y="736">and MiniLM,</text>
+    <text x="1378" y="758">always there</text>
+  </g>
+  <line x1="1182" y1="735" x2="1197" y2="735" stroke="#23553a" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1342" y1="735" x2="1357" y2="735" stroke="#23553a" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Connectors -->
+  <line x1="942" y1="392" x2="1036" y2="392" stroke="#23553a" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="1036" y1="432" x2="942" y2="432" stroke="#23553a" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="989" y="382" font-size="13" font-weight="600" fill="#23553a" text-anchor="middle">ask</text>
+  <text x="989" y="452" font-size="13" font-weight="600" fill="#23553a" text-anchor="middle">plan</text>
+
+  <!-- Footer -->
+  <text x="72" y="914" font-size="18" fill="#2c3a31"><tspan font-weight="600">Sent to a model</tspan>  the command (up to 400 characters), question labels, instructions and at most one quote per question.</text>
+  <text x="72" y="950" font-size="18" fill="#2c3a31"><tspan font-weight="600">Equal access</tspan>  every model has open weights and every cloud tier is a free tier. "On-device models only" sends nothing.</text>
+</svg>

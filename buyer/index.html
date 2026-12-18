@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendor Risk Assessment · Meridian Health (demo buyer portal)</title>
+<link rel="stylesheet" href="portal.css">
+<script src="portal.js" defer></script>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><span class="logo" aria-hidden="true">M</span><span>Meridian Health</span><small>Supplier portal · demo</small></div>
+ <button type="button" id="connect-folio" class="ghost">Connect Folio</button>
+</header>
+<div id="connect-help" class="help" hidden role="region" aria-label="Connect Folio">
+ <p><b>Fill this form with Folio.</b> This page is a fictional buyer portal for testing. Install <i>Folio for Portals</i> from the repository's <code>extension/</code> folder, open this tab, then in the extension choose <b>Scan this page</b>. Folio shows each match with its source and asks before it writes anything. Nothing is sent from this page: answers stay in this browser.</p>
+ <button type="button" class="ghost" id="close-help">Close</button>
+</div>
+<main>
+ <div class="title">
+  <p class="eyebrow">Security review · Request VR-2026-114</p>
+  <h1>Vendor Risk Assessment</h1>
+  <p class="lede">Answer each control in your own words. You can save a draft and return later. Nothing is submitted from this demo.</p>
+  <div class="meta"><span id="assessment-status" class="status" data-state="draft">Draft</span><span id="answer-count" aria-live="polite">0 of 8 answered</span></div>
+ </div>
+ <nav class="tabs" aria-label="Assessment sections">
+  <button type="button" class="tab" data-tab="form" aria-pressed="true">Assessment</button>
+  <button type="button" class="tab" data-tab="review" aria-pressed="false">Final review</button>
+ </nav>
+ <section id="assessment" class="panel">
+  <form id="vendor-form" autocomplete="off">
+   <fieldset class="vendor">
+    <legend>Vendor</legend>
+    <div class="pair">
+     <div class="field"><label for="vendor">Vendor name</label><input id="vendor" name="vendor" maxlength="120"></div>
+     <div class="field"><label for="contact">Contact name</label><input id="contact" name="contact" maxlength="120"></div>
+    </div>
+   </fieldset>
+   <fieldset>
+    <legend>Security controls</legend>
+    <ol id="controls" class="controls"></ol>
+   </fieldset>
+   <div class="actions">
+    <button type="button" id="save-draft">Saved draft</button>
+    <button type="button" class="primary" data-tab="review">Final review</button>
+   </div>
+   <p id="draft" class="note" aria-live="polite">No draft saved yet.</p>
+  </form>
+ </section>
+ <section id="review" class="panel" hidden aria-live="polite"></section>
+</main>
+<footer class="foot">Fictional buyer portal for Folio Respond testing. No account, no upload, no submission.</footer>
+</body>
+</html>

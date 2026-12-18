@@ -17,7 +17,8 @@ with sync_playwright() as p:
     fetched=[]
     page.context.on('request',lambda req:fetched.append(req.url))
     page.on('pageerror',lambda e:failures.append(str(e)))
-    page.on('request',lambda req:bad.append(req.url) if req.url.startswith('http') and (urlsplit(req.url).netloc!=urlsplit(base).netloc or (base.startswith('https') and req.method!='GET')) else None)
+    # Same-origin POSTs to the LLM gateway are allowed (audit C7); voice itself never sends anything.
+    page.on('request',lambda req:bad.append(req.url) if req.url.startswith('http') and (urlsplit(req.url).netloc!=urlsplit(base).netloc or (base.startswith('https') and req.method!='GET' and not (req.method=='POST' and urlsplit(req.url).path.startswith('/api/llm/')))) else None)
     page.on('response',lambda res:print('HTTP',res.status,res.url,flush=True) if res.status>=400 else None)
     page.on('console',lambda m:print(m.type,m.text[:190],flush=True) if m.type=='error' else None)
     page.add_init_script("""window.outputAudio=[];

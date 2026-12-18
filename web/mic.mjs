@@ -71,7 +71,7 @@ function recordingError(error) {
   return Error('Could not start the microphone. Check that it is available and try again.');
 }
 
-export async function capture({signal, onLevel, onReady, maxSeconds = 18} = {}) {
+export async function capture({signal, onLevel, onReady, onChunk, maxSeconds = 18} = {}) {
   if (signal?.aborted) throw abortError();
   if (!globalThis.navigator?.mediaDevices?.getUserMedia || !globalThis.AudioContext || !globalThis.AudioWorkletNode) {
     throw Error('Microphone recording requires a supported browser and a secure page.');
@@ -148,6 +148,15 @@ export async function capture({signal, onLevel, onReady, maxSeconds = 18} = {}) 
         sumSquares += squares;
         levelSquares += squares;
         levelLength += next.length;
+        if (onChunk) {
+          // The chunk is shared with the final recording; consumers must not modify it.
+          try {
+            onChunk(next);
+          } catch (error) {
+            return finish(error);
+          }
+          if (finished) return;
+        }
         if (levelLength >= RATE / 20 || length === limit) {
           onLevel?.(Math.min(1, Math.sqrt(levelSquares / levelLength)));
           levelSquares = 0;

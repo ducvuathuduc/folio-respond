@@ -15,6 +15,12 @@ def test_static_bundle_contract(tmp_path):
     assert not any(p.suffix in ('.py','.xlsx','.log','.toml') for p in files)
     for name, row in json.loads((tmp_path/'weights/index.json').read_text()).items():
         assert sum((tmp_path/'weights'/part).stat().st_size for part in row['parts'])==build_site.MODELS[name].stat().st_size
+    # Skydive agent, voice streaming, design tokens and the buyer portal demo
+    for name in build_site.OPTIONAL_WEB:
+        assert (tmp_path/name).is_file(), name
+    for name in build_site.BUYER:
+        assert (tmp_path/'buyer'/name).is_file(), 'buyer/'+name
+    assert not (tmp_path/'gateway').exists()
 
 
 def test_ranker_cold_payload():

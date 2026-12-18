@@ -19,10 +19,10 @@
 .doc-library-row-actions { justify-content: flex-end; padding: 10px 14px 10px 0; }
 .doc-library-row-actions .btn { padding-inline: 9px; box-shadow: none; }
 .doc-library-row > .doc-tags { grid-column: 1 / -1; padding: 0 20px 13px; }
-.doc-tag { border-radius: 4px; background: #edf1ee; padding: 3px 7px; font-size: 12px; }
-.doc-expiry[data-expiry="soon"] { color: #8a560c; }
-.doc-expiry[data-expiry="expired"] { color: #a62640; }
-.doc-reminders { padding: 15px 20px; border-left: 3px solid #a96a12; }
+.doc-tag { border-radius: var(--r-pill); background: var(--n-100); color: var(--n-600); padding: 1px 9px; font-size: 12px; font-weight: 500; }
+.doc-expiry[data-expiry="soon"] { color: var(--warn); }
+.doc-expiry[data-expiry="expired"] { color: var(--bad); }
+.doc-reminders { padding: 15px 20px; border-left: 3px solid #f79009; }
 .doc-reminders h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 16px; }
 .doc-reminders ul, .doc-version-list, .doc-impact-book ul { list-style: none; margin: 0; padding: 0; }
 .doc-reminders li, .doc-audit li, .doc-version-list li {
@@ -36,7 +36,7 @@
 .doc-audit li { padding: 11px 16px; }
 .doc-audit li + li { border-top: 1px solid var(--line); }
 .doc-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.doc-link:hover { color: #172d12; }
+.doc-link:hover { color: var(--b-800); }
 .doc-form-options { gap: 12px 24px; }
 .doc-form-options label { flex-direction: row; align-items: center; }
 .doc-folder-list { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -50,9 +50,9 @@
   overflow-wrap: anywhere;
   font: inherit;
   line-height: 1.6;
-  background: #f6f8f7;
+  background: var(--n-50);
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--r-md);
 }
 .doc-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .doc-compare .doc-tags { margin: 8px 0; }

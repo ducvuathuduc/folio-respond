@@ -13,7 +13,9 @@ with sync_playwright() as p, TemporaryDirectory() as tmp:
     errors=[]
     unsafe=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
-    page.on('request',lambda r: unsafe.append(r.url) if r.url.startswith('http') and (urlsplit(r.url).netloc!=urlsplit(url).netloc or url.startswith('https:') and r.method!='GET') else None)
+    # Same-origin POSTs to the LLM gateway (/api/llm/*) are allowed; everything else must stay GET on this origin.
+    llm=lambda r: r.method=='POST' and urlsplit(r.url).netloc==urlsplit(url).netloc and urlsplit(r.url).path.startswith('/api/llm/')
+    page.on('request',lambda r: unsafe.append(r.url) if r.url.startswith('http') and (urlsplit(r.url).netloc!=urlsplit(url).netloc or url.startswith('https:') and r.method!='GET' and not llm(r)) else None)
     page.set_default_timeout(9000)
     page.goto(url)
     page.locator('[data-open]').first.wait_for(timeout=90000)

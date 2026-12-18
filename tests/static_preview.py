@@ -4,7 +4,7 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 
 root=Path(__file__).resolve().parents[1]
-site=root/'artifacts/site'
+site=(root/os.environ.get('FOLIO_SITE','artifacts/site')).resolve()
 mimetypes.add_type('text/javascript','.mjs')
 mimetypes.add_type('application/wasm','.wasm')
 class Handler(SimpleHTTPRequestHandler):

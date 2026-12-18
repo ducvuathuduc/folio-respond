@@ -1,4 +1,5 @@
 import {ready,done,expired} from './state.mjs'
+import {tierBadge,tierLabel} from './gateway-client.mjs'
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 export const icon=name=>`<i data-lucide="${name}" aria-hidden="true"></i>`
 export const btn=(act,label,i='',cls='btn')=>`<button type="button" class="${cls}" data-act="${act}">${i?icon(i):''}${label}</button>`
@@ -45,7 +46,7 @@ export function home(db,ui){
   return `<button class="gridrow line" data-open="${b.id}">
    <span class="titlecell"><span class="fileicon">${b.demo?logo:icon('file-spreadsheet')}</span>
    <span><strong>${esc(b.title)}</strong><span class="subline">${changed?`<small class="red">${changed} changed</small>`:''}${due?`<small class="red">Due ${due}</small>`:''}${tag(b.segment)}${b.demo?tag('Sample'):''}</span></span></span>
-   <span>${progress(b)}</span><span>${esc(b.customer)}</span><span>${initials(b.owner)}</span><span>${initials(b.submitter)}</span><span>${today?'Today':stamp(b.updated)}</span></button>`
+   <span class="statuscell">${progress(b)}<small>${b.rows.filter(done).length} of ${b.rows.length} reviewed</small></span><span>${esc(b.customer)}</span><span>${initials(b.owner)}</span><span>${initials(b.submitter)}</span><span>${today?'Today':stamp(b.updated)}</span></button>`
  }
  function group(title,arr){
   if(!arr.length)return ''
@@ -56,7 +57,7 @@ export function home(db,ui){
  <div class="actions">${list.length?`<button class="btn voice-trigger" data-voice="quick" data-id="${list[0].id}" title="Start voice review on the first visible questionnaire">${icon('audio-lines')} Voice review</button>`:''}${search('Search for a questionnaire',q)}<span class="vr"></span>${btn('new','New questionnaire','plus','primary')}</div></div>
  <div class="groups">
  ${group(tab==='completed'?'Completed':'Complete and share',list.filter(b=>ready(db,b)))}${group(tab==='changes'?'Evidence changed':'Ready to review',list.filter(b=>!ready(db,b)))}
- ${list.length?'':`<div class="empty">${icon('inbox')}<h2>${q?'No matching questionnaires':tab==='completed'?'No completed questionnaires':tab==='changes'?'No changes to review':'No active questionnaires'}</h2>${tab==='active'&&!q?btn('new','New questionnaire','plus','primary'):''}</div>`}</div>`
+ ${list.length?'':!db.books.length?`<div class="empty empty-start">${icon('file-spreadsheet')}<h2>No questionnaires yet</h2><p>Import a buyer’s Excel questionnaire. Folio drafts each answer from your own documents, cites the passage, and waits for your approval.</p><div class="actions">${btn('new','New questionnaire','plus','primary')}<button type="button" class="btn" data-nav="documents">${icon('file-text')}Add documents first</button></div></div>`:`<div class="empty">${icon('inbox')}<h2>${q?'No matching questionnaires':tab==='completed'?'No completed questionnaires':tab==='changes'?'No changes to review':'No active questionnaires'}</h2>${tab==='active'&&!q?btn('new','New questionnaire','plus','primary'):''}</div>`}</div>`
 }
 export function docs(db,ui){
  const filtered=db.sources.filter(s=>matches(ui.q,s.title,s.text,s.entity)&&(ui.tab==='expired'?expired(s):!expired(s)))
@@ -73,10 +74,14 @@ export function history(db,ui){
  return `<div class="homebar"><h2>${pages[ui.page][0]}</h2>${search('Search history',ui.q)}</div><div class="groups"><div class="sheet">${db.events.filter(e=>matches(ui.q,e.text,e.title)&&(ui.page!=='uploads'||/imported|added/i.test(e.text))).map(e=>`<div class="kbrow"><span>${esc(e.text)}<small>${esc(e.title)}${e.row?' · Row '+e.row:''}</small></span><small>${stamp(e.time)}</small></div>`).join('')||'<p class="empty">No activity found.</p>'}</div></div>`
 }
 export function settings(db){
+ const tiers=[['groq','Planning, narration and draft shortening, first choice. Free tier, 100 requests a day.'],['workers-ai','Same roles when Groq is busy or out of quota. Capped inside the free daily allocation.'],['local','Evidence ranking, drafting checks, speech. Always available, nothing leaves this browser.']]
  return `<div class="groups narrow"><h2>Workspace settings</h2><div class="sheet pad">
  <p><strong>${esc(db.company)}</strong> ${db.demo?tag('Sample workspace'):''}</p><p>Folio stores files, responses and evidence in this browser, on this computer. Only use documents you have permission to process.</p>
  <p>Last drafting engine · ${esc(db.engine||'No run yet')}</p>
  ${btn('backup','Export review history','download')}
+ <hr><h3>Models</h3><p>Every draft quotes your own documents. Cloud models plan and narrate the agent's steps and may shorten a draft to an exact span of the cited passage. Folio sends them the command, the question text and one cited excerpt per draft, never whole files. The evidence checks still decide what can be answered.</p>
+ <div class="models">${tiers.map(([tier,role])=>`<div data-model="${tier}"><span><strong>${esc(tierLabel(tier))}</strong><small>${esc(role)}</small></span>${tierBadge(tier)}</div>`).join('')}</div>
+ <small data-model-status>Checking today's cloud allowance…</small>
  <hr><h3>Start over</h3><p>Replace this local workspace, including all files and review history. Download anything you need first.</p><div class="actions">${btn('blank','New workspace','plus')}${btn('reset','Restore samples','rotate-ccw')}</div></div></div>`
 }
 export function help(){

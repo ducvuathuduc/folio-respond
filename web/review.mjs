@@ -1,5 +1,11 @@
 import {icon,esc,btn,tiny,progress,stamp,search} from './ui.mjs'
 import {done,ready,expired} from './state.mjs'
+import {tierBadge} from './gateway-client.mjs'
+const CHIPS={approved:'Approved',gap:'Gap recorded',blocked:'Needs evidence',stale:'Evidence changed',pending:'Needs approval'}
+function chip(r){
+ const key=r.status==='approved'||r.status==='gap'?r.status:r.status==='stale'?'stale':r.draft.blocked?'blocked':'pending'
+ return `<span class="chip" data-chip="${key}">${CHIPS[key]}</span>`
+}
 export function visible(b,u){
  return b.rows.filter(r=>(u.filter==='all'||(u.filter==='pending'?!done(r):u.filter==='blocked'?r.draft.blocked&&!done(r):r.status===u.filter))
  && (!u.assignee||r.owner===u.assignee)
@@ -14,7 +20,7 @@ export function review(db,b,u){
  const shown=visible(b,u),n=b.rows.filter(done).length
  const row=b.rows.find(r=>r.row===u.active)||b.rows[0]
  const all=shown.length&&shown.every(r=>u.selected.has(r.row))
- return `<div class="workgrid ${u.drawer?'with-drawer':''}"><div class="workmain">
+ return `<div class="workgrid ${u.drawer?'with-drawer':''}" data-book="${esc(b.id)}"><div class="workmain">
  ${header(db,b)}
  <div class="tools">
  <button type="button" class="btn voice-trigger" data-voice="open" aria-label="Voice review" aria-expanded="false">${icon('audio-lines')} Voice review</button>
@@ -38,16 +44,16 @@ function question(r,b,u){
  return `<article data-review="${r.row}" data-status="${status}" class="question ${r.row===u.active?'focused':''}">
  <div class="question-top"><input type="checkbox" aria-label="Select row ${r.row}" data-select="${r.row}" ${u.selected.has(r.row)?'checked':''}><span title="${status}" class="dot ${done(r)?'ok':blocked?'none':'draft'}"></span>
  <button class="qtitle" data-act="suggestions">${esc(r.question)}</button>
- ${tiny('suggestions','Search knowledge base','files')}${tiny('comment','Comments','messages-square')}</div>
+ ${chip(r)}${tiny('suggestions','Search knowledge base','files')}${tiny('comment','Comments','messages-square')}</div>
  <div class="qbody">
  <div class="rowmeta">${esc(b.sheet)} · ${esc(b.answer_col)}${r.row}${r.owner?' · Assigned to '+esc(r.owner):''}${r.comments?.length?' · '+r.comments.length+' comments':''}</div>
  ${r.original?`<div class="warning">Imported answer · ${esc(r.original)}</div>`:''}
  ${r.previous?`<div class="warning"><b>Evidence changed</b><div>Previous · ${esc(r.previous.quote||r.previous.answer||'Unverified')}</div><div>Current · ${esc(r.draft.quote||'No current evidence')}</div></div>`:''}
  ${blocked&&!done(r)?`<div class="warning">${esc(r.draft.reason)}</div>`:''}
  <label>Answer<textarea data-answer rows="3" maxlength="32767" placeholder="Type an answer…" ${blocked?'readonly':''}>${esc(r.answer)}</textarea></label>
- <div class="answer-tools"><small>${r.reused?'From approved answers':done(r)?status==='gap'?'Recorded as unverified':'Approved':blocked?'Evidence required':r.generated?'AI rewrite · review before approval':'Autofilled by Folio'} </small>
+ <div class="answer-tools"><small>${r.reused?'From approved answers':done(r)?status==='gap'?'Recorded as unverified':'Approved':blocked?'Evidence required':r.generated?'AI rewrite · review before approval':'Autofilled by Folio'}${!blocked&&!done(r)&&r.draft.answer?tierBadge(r.draft.tier||'local'):''}</small>
  ${!blocked?btn('clear','Clear answer','','text green'):''}</div>
- <label>Notes / Comments <small>Internal</small><textarea data-notes rows="2" placeholder="Type a note…">${esc(r.notes)}</textarea></label>
+ <label>Notes / Comments <small>Internal</small><textarea data-notes rows="1" placeholder="Type a note…">${esc(r.notes)}</textarea></label>
  </div>
  <footer>${btn('attach',r.attachments?.length?r.attachments.length+' attachment'+(r.attachments.length===1?'':'s'):'Attach','paperclip','text')}${btn('assign','Assign','user-plus','text')}${btn('comment','Comment','message-square-plus','text')}${tiny('more','More actions','ellipsis')}<span class="spacer"></span>
  ${done(r)?btn('undo','Reopen','rotate-ccw','btn'):blocked?btn('gap','Record gap','circle-alert','btn')+btn('source','Add evidence','plus','primary'):btn('approve','Approve','check','primary')}</footer>

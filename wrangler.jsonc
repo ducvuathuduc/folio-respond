@@ -1,6 +1,12 @@
 {
   "name": "folio-respond-hetic-26",
+  "main": "gateway/worker.mjs",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  "assets": { "directory": "./artifacts/site", "html_handling": "auto-trailing-slash" }
+  "assets": { "directory": "./artifacts/site", "binding": "ASSETS", "html_handling": "auto-trailing-slash", "run_worker_first": ["/api/*"] },
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "GatewayBudget" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GatewayBudget"] }],
+  // GROQ_API_KEY is a Worker secret (wrangler secret put); local dev reads it from the gitignored .dev.vars.
+  "vars": { "GATEWAY_FAKE": "0", "GATEWAY_ALLOW_PREFER": "0" }
 }

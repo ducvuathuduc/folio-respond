@@ -51,14 +51,26 @@ globalThis.fetch = async (resource, options) => {
 
 const progress = message => postMessage({type: "progress", message});
 let transcriber;
-self.onmessage = async ({data: samples}) => {
+let loading;
+const load = () => transcriber ? Promise.resolve(transcriber) : (loading ??= (async () => {
+  progress("Loading the local Whisper model…");
   try {
-    if (!transcriber) {
-      progress("Loading the local Whisper model…");
-      transcriber = await pipeline("automatic-speech-recognition", "whisper-tiny.en", {
-        dtype: "q8", device: "wasm", local_files_only: true,
-      });
-    }
+    transcriber = await pipeline("automatic-speech-recognition", "whisper-tiny.en", {
+      dtype: "q8", device: "wasm", local_files_only: true,
+    });
+    return transcriber;
+  } finally {
+    loading = undefined;
+  }
+})());
+self.onmessage = async ({data: samples}) => {
+  if (samples?.type === "load") {
+    // Preload only. A failure here is reported by the next transcription, which retries the load.
+    try { await load(); } catch (error) { console.error("Local speech preload error", error); }
+    return;
+  }
+  try {
+    await load();
     progress("Transcribing on this device…");
     const {text} = await transcriber(samples, {
       chunk_length_s: 25, stride_length_s: 4, return_timestamps: false,

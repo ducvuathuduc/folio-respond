@@ -1,4 +1,5 @@
 import {capture,normalizeAudio} from './mic.mjs'
+import {listen as listenStream} from './voice-stream.mjs'
 import {parseIntent} from './voice-intent.mjs'
 import {binding,canUse,target,script} from './voice-policy.mjs'
 import {esc,icon} from './ui.mjs'
@@ -207,6 +208,35 @@ export function createVoice(host){
   const turn=begin(type==='mic'?'Waiting for microphone permission…':'Preparing audio…')
   heard=''
   try{
+   if(type==='mic'&&!provider){
+    // On-device streaming: rolling Whisper partials show in the transcript; only the final text runs a command.
+    const text=await new Promise((resolve,reject)=>{
+     const listener=listenStream({signal:turn.signal,maxSeconds:18})
+     listener.addEventListener('start',()=>{
+      if(!turn.valid())return
+      recordStop=()=>listener.stop();message='Listening · up to 18 seconds';render()
+     })
+     listener.addEventListener('level',({detail})=>{
+      if(turn.valid()&&$('#voice-level'))$('#voice-level').value=Math.min(1,detail.level*5)
+     })
+     listener.addEventListener('partial',({detail})=>{
+      if(!turn.valid())return
+      heard={from:'Hearing',text:detail.text}
+      const shown=$('.v-transcript')
+      if(shown)shown.innerHTML=`<b>Hearing · </b>${esc(detail.text)}`
+      else render()
+     })
+     listener.addEventListener('final',({detail})=>resolve(detail.text))
+     listener.addEventListener('error',({detail})=>reject(Object.assign(Error(detail.message),{name:detail.name})))
+     listener.addEventListener('end',({detail})=>{
+      recordStop=null
+      if(detail.reason==='aborted')reject(new DOMException('Microphone recording cancelled.','AbortError'))
+     })
+     render()
+    })
+    if(!turn.valid())return
+    return await command(text,'Heard')
+   }
    if(type==='mic'){
     const recording=capture({signal:turn.signal,maxSeconds:18,onLevel:l=>{
      if(turn.valid()&&$('#voice-level'))$('#voice-level').value=Math.min(1,l*5)

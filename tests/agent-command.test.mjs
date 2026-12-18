@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { inScope, planCommand } from '../web/agent-command.mjs'
+import { inScope, planCommand, planIntent } from '../web/agent-command.mjs'
 
 const cases = {
  run: [
@@ -78,4 +78,28 @@ test('classifies questions into exclusive scopes', () => {
  }
  assert.equal(inScope('', 'all'), false)
  assert.equal(inScope('Do you require MFA?', 'invalid'), false)
+})
+
+test('planIntent adds show-me mode, navigation and pause without weakening refusals', () => {
+ for (const [phrase, expected] of [
+  ['Show me how to fill the privacy questions', { action: 'run', scope: 'privacy', mode: 'show', target: null }],
+  ['show me the security questions', { action: 'run', scope: 'security', mode: 'show', target: null }],
+  ['Where do I fill the form?', { action: 'run', scope: 'all', mode: 'show', target: null }],
+  ['Fill the form', { action: 'run', scope: 'all', mode: 'do', target: null }],
+  ['Scan this form', { action: 'inspect', scope: 'all', mode: 'do', target: null }],
+  ['open settings', { action: 'navigate', scope: 'all', mode: 'do', target: 'settings' }],
+  ['Go to the knowledge base', { action: 'navigate', scope: 'all', mode: 'do', target: 'knowledge' }],
+  ['take me to documents', { action: 'navigate', scope: 'all', mode: 'do', target: 'documents' }],
+  ['pause', { action: 'pause', scope: 'all', mode: 'do', target: null }],
+  ['wait please', { action: 'pause', scope: 'all', mode: 'do', target: null }],
+  ['stop', { action: 'stop', scope: 'all', mode: 'do', target: null }],
+  ['Show me the API keys', { action: 'blocked', scope: 'all', mode: 'do', target: null }],
+  ['show me how to fill the form and send it', { action: 'blocked', scope: 'all', mode: 'do', target: null }],
+  ['open settings and share the answers', { action: 'blocked', scope: 'all', mode: 'do', target: null }],
+  ['what is this?', { action: 'unknown', scope: 'all', mode: 'do', target: null }],
+ ]) assert.deepEqual(planIntent(phrase), expected, phrase)
+ for (const phrases of Object.values(cases)) for (const phrase of phrases) {
+  const base = planCommand(phrase)
+  if (base.action === 'blocked') assert.equal(planIntent(phrase).action, 'blocked', phrase)
+ }
 })

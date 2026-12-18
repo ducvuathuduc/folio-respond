@@ -16,7 +16,9 @@ with sync_playwright() as p:
     page.locator('[data-open]').first.wait_for(timeout=120000)
     prep=round(1000*(time.monotonic()-start))
     bad=[]
-    page.on('request',lambda req:bad.append(req.method) if req.url.startswith('https:') and (req.method!='GET' or urlsplit(url).netloc!=urlsplit(req.url).netloc) else None)
+    # Same-origin POSTs to the LLM gateway (/api/llm/*) are allowed.
+    llm=lambda req: req.method=='POST' and urlsplit(req.url).netloc==urlsplit(url).netloc and urlsplit(req.url).path.startswith('/api/llm/')
+    page.on('request',lambda req:bad.append(req.method) if req.url.startswith('https:') and (req.method!='GET' and not llm(req) or urlsplit(url).netloc!=urlsplit(req.url).netloc) else None)
     observed=[]
     for iteration in range(5):
         page.locator('.mission-start').click()

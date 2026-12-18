@@ -6,24 +6,24 @@
  gap:12px 20px;
  margin:14px 0 20px;
  padding:14px 16px;
- border:1px solid #dce3dc;
- border-radius:6px;
- background:#f8fbf8;
+ border:1px solid var(--line);
+ border-radius:var(--r-lg);
+ background:var(--b-25);
 }
-.handoff-bar p { margin:3px 0 0; color:#4e5950; }
+.handoff-bar p { margin:3px 0 0; color:var(--n-600); }
 .handoff-actions { display:flex; flex-wrap:wrap; gap:8px; }
 .handoff-warning {
  padding:10px 12px;
- border-left:3px solid #9e6b22;
- background:#fdf5e6;
- color:#56380e;
+ border:1px solid var(--warn-line);border-radius:var(--r-md);
+ background:var(--warn-bg);
+ color:#7a2e0e;
 }
 .handoff-card {
  display:grid;
  gap:9px;
  padding:12px;
- border:1px solid #dce3dc;
- border-radius:6px;
+ border:1px solid var(--line);
+ border-radius:var(--r-lg);
  overflow-wrap:anywhere;
 }
 .handoff-wording { white-space:pre-wrap; }

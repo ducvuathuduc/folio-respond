@@ -27,6 +27,9 @@ VENDOR = {
     'PDFJS-LICENSE.txt':'pdfjs-dist/LICENSE',
     'TOKENIZERS-LICENSE.txt':'@huggingface/tokenizers/LICENSE',
 }
+# Agent, voice-stream and design-token files land during the Skydive work; copy each one only once it exists.
+OPTIONAL_WEB = ['agent-bar.mjs','agent-cursor.mjs','agent-settings.mjs','gateway-client.mjs','voice-stream.mjs','tokens.css']
+BUYER = ['index.html','portal.js','portal.css']
 def build(dest):
     fetch_models.browser_ranker()
     dest.mkdir(exist_ok=True,parents=True)
@@ -47,6 +50,14 @@ def build(dest):
         shutil.copyfile(ROOT/"web"/name,dest/name)
     for name in ['app.mjs','store.mjs','state.mjs','review.mjs','ui.mjs','extras.mjs','extras.css','style.css','inter.woff2','lucide.min.js','INTER-LICENSE.txt','LUCIDE-LICENSE.txt','mark.svg']:
         shutil.copyfile(ROOT/'web'/name,dest/name)
+    for name in OPTIONAL_WEB:
+        if (ROOT/'web'/name).exists():
+            shutil.copyfile(ROOT/'web'/name,dest/name)
+    if any((ROOT/'buyer'/name).exists() for name in BUYER):
+        (dest/'buyer').mkdir(exist_ok=True)
+        for name in BUYER:
+            if (ROOT/'buyer'/name).exists():
+                shutil.copyfile(ROOT/'buyer'/name,dest/'buyer'/name)
     for name in ['weights.mjs','client.mjs','rank.mjs','xlsx.mjs','generate.mjs','_headers','NOTICE.txt','APACHE-LICENSE.txt','ORT-LICENSE.txt']:
         if (ROOT/'cloud'/name).exists():
             shutil.copyfile(ROOT/'cloud'/name,dest/name)
@@ -79,5 +90,6 @@ def build(dest):
     print('Static bundle ready at',dest)
 
 if __name__=='__main__':
+    import sys
     fetch_models.main()
-    build(ROOT/'artifacts/site')
+    build(Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT/'artifacts/site')

@@ -83,6 +83,28 @@ $stream.Close()
     return b64encode(target.read_bytes()).decode("ascii")
 
 
+def command_clip(folder, phrase, lead_seconds=0.3, tail_seconds=3.0):
+    """Write a 16 kHz mono WAV of a spoken command padded with silence, for Chromium's fake microphone.
+
+    Pass it as ``--use-file-for-fake-audio-capture=<path>%noloop``. The trailing silence lets
+    web/voice-stream.mjs stop on end of speech, so a Playwright run drives a spoken command
+    deterministically without a real microphone.
+    """
+    import wave
+    from base64 import b64decode
+    folder = Path(folder)
+    raw = folder / "command-raw.wav"
+    raw.write_bytes(b64decode(sapi_fixture(folder, phrase)))
+    clip = folder / "command.wav"
+    with wave.open(str(raw), "rb") as source, wave.open(str(clip), "wb") as result:
+        params = source.getparams()
+        assert (params.nchannels, params.sampwidth, params.framerate) == (1, 2, 16000), params
+        result.setparams(params)
+        silence = lambda seconds: b"\x00\x00" * int(seconds * 16000)
+        result.writeframes(silence(lead_seconds) + source.readframes(source.getnframes()) + silence(tail_seconds))
+    return clip
+
+
 def test_english_transcription_with_local_assets(page, tmp_path):
     for phrase, expected in [
         ("Customer data is deleted within thirty days.", r"customer data is deleted within (?:thirty|30) days"),
@@ -154,3 +176,30 @@ def test_judge_audio_opens_next_question_intent(page):
     print(result)
     assert result["text"] == "Next question."
     assert result["intent"] == {"kind": "next"}
+
+
+def test_partial_returns_null_while_busy_after_preload(page, tmp_path):
+    audio = sapi_fixture(tmp_path, "Fill only the privacy questions.")
+    result = page.evaluate("""async data => {
+        const asr = await import('/asr/index.mjs');
+        asr.preload();
+        const blob = new Blob([Uint8Array.from(atob(data), ch => ch.charCodeAt(0))], {type: 'audio/wav'});
+        const first = asr.transcribe(blob, {partial: true});
+        const skipped = await asr.transcribe(blob, {partial: true});
+        let busy;
+        try { await asr.transcribe(blob); } catch (error) { busy = error.message; }
+        const text = await first;
+        await asr.idle();
+        const controller = new AbortController();
+        const aborted = asr.transcribe(blob, {partial: true, signal: controller.signal}).catch(error => error.name);
+        controller.abort();
+        const cancelled = await aborted;
+        const again = await asr.transcribe(blob, {partial: true});
+        return {skipped, busy, text, aborted: cancelled, again};
+    }""", audio)
+    print(result)
+    assert result["skipped"] is None
+    assert "already running" in result["busy"]
+    assert re.search(r"fill only the privacy questions", result["text"], re.IGNORECASE), result
+    assert result["aborted"] == "AbortError"
+    assert re.search(r"privacy questions", result["again"], re.IGNORECASE), result
