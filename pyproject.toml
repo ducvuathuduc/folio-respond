@@ -1,0 +1,15 @@
+[project]
+name = "folio-review"
+version = "0.1.0"
+description = "Local evidence review for founder security questionnaires"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.118,<1", "uvicorn>=0.35,<1", "pypdf>=6,<10",
+    "openpyxl>=3.1.5,<4", "defusedxml>=0.7.1,<1", "lxml>=6,<8",
+    "numpy==2.5.5", "onnxruntime==1.32.0", "tokenizers==1.0.0",
+]
+[dependency-groups]
+dev = ["pytest>=8,<11", "httpx>=0.28,<1", "playwright>=1.55,<2"]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

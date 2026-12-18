@@ -1,0 +1,17 @@
+Folio browser edition
+
+No server-side inference. All demo companies and workbook contents are fictional.
+The names below identify third-party components. Product screens are an independent implementation.
+
+Apache 2.0 (APACHE-LICENSE.txt)
+- MiniLM cross-encoder from https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2 at 233902d25c440f23af6f7d6e94d2946bac0bee0a
+- Quantized FLAN-T5-small from https://huggingface.co/Xenova/flan-t5-small at 311454e83bc784267fd7eef5940ee854144abbec, derived from google/flan-t5-small.
+The upstream ONNX model and tokenizer bytes are split into parts for transport and reassembled without changing the bytes.
+- PDF.js (PDFJS-LICENSE.txt) by Mozilla and contributors.
+- Hugging Face Tokenizers (TOKENIZERS-LICENSE.txt).
+
+MIT
+- ONNX Runtime Web by Microsoft (ORT-LICENSE.txt)
+- fflate (FFLATE-LICENSE.txt)
+
+Lucide (LUCIDE-LICENSE.txt). Inter (INTER-LICENSE.txt).

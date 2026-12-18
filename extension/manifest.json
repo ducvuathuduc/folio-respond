@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Folio for Portals",
+  "description": "Search Folio's approved answers and insert reviewed text into a questionnaire field.",
+  "version": "1.0.0",
+  "minimum_chrome_version": "106",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": {
+    "default_title": "Folio for Portals",
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'"
+  }
+}

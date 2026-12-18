@@ -1,0 +1,26 @@
+"""Verify local assignments and resuming a review from the task queue."""
+from playwright.sync_api import sync_playwright,expect
+import os
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    page=browser.new_page()
+    page.set_default_timeout(7000)
+    page.goto(os.getenv('FOLIO_URL','http://127.0.0.1:8765'))
+    page.locator('[data-open]').first.click()
+    row=page.locator('[data-review]').nth(1)
+    row.locator('[data-act=assign]').click()
+    page.locator('#modal [name=owner]').fill('Sam Reviewer')
+    page.locator('#modal [type=submit]').click()
+    expect(page.locator('#modal')).to_be_hidden()
+    page.reload()
+    page.locator('[data-nav=tasks]').click()
+    page.get_by_text('Sam Reviewer',exact=True).first.wait_for()
+    page.locator('[data-task]').first.click()
+    expect(page.locator('.drawer')).to_contain_text('30 days')
+    row.locator('[data-act=approve]').click()
+    page.locator('[data-nav=tasks]').click()
+    assert not page.locator('[data-task]').count()
+    page.locator('[data-tab=completed]').click()
+    expect(page.locator('[data-task]')).to_have_count(1)
+    browser.close()
+    print('PASS task assignment, persistence, row link and closure')

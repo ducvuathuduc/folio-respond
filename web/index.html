@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Questionnaires · Folio</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/extras.css">
+<link rel="stylesheet" href="/voice.css">
+<link rel="stylesheet" href="/docmanager.css">
+<link rel="stylesheet" href="/intake.css">
+<link rel="stylesheet" href="/library.css">
+<link rel="stylesheet" href="/handoff.css">
+<script src="/fflate.js" defer></script>
+<script src="/lucide.min.js" defer></script>
+<script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="app"><section class="welcome">
+ <div class="welcome-brand"><img src="/mark.svg" width="28" height="28" alt="">Folio</div>
+ <h1>Which answers need a second look?</h1>
+ <p>Review a buyer’s security questionnaire against your company policies. When a policy changes, follow it back to the affected Excel cells.</p>
+ <div class="welcome-note">
+ <strong>Fictional example · Atlas Labs</strong>
+ <p>“How long is customer data retained after account closure?”</p>
+ <details><summary>Check the source</summary><p>Data retention policy · v1</p>Customer data is deleted within 30 days after account closure.</details>
+ </div>
+ <p id="welcome-status" role="status">Opening your local workspace…</p>
+</section></div>
+<dialog id="modal"></dialog>
+<div role="status" id="toast"></div>
+<div id="busy" hidden><div><i></i><span></span></div></div>
+</body>
+</html>

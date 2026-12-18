@@ -1,0 +1,31 @@
+Folio synthetic voice-control example
+
+File: example.wav
+Original input: "Next question."
+
+Generated locally for Folio using eSpeak NG's en-us default formant voice at
+145 words per minute. The fixture was synthesized from text and converted to
+16 kHz mono 16-bit PCM by FFmpeg. The eSpeak NG 1.0.2 npm WASM package was used
+at build time and is not shipped. No human recording or cloned voice was used.
+
+The original command and resulting example WAV are provided under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Synthesizer and package sources:
+https://github.com/espeak-ng/espeak-ng
+https://www.npmjs.com/package/espeak-ng/v/1.0.2
+The synthesizer software is GPL-3.0-or-later.
+
+Additional example commands
+
+next-gap.wav: "Next gap."
+what-changed.wav: "What changed?"
+
+Generated locally with Folio's English Kokoro-82M v1.0 q8 voice, af_heart, at
+normal speed. Chromium rendered the original PCM and FFmpeg resampled it to
+16 kHz mono 16-bit PCM. The original commands and output WAVs are provided
+under CC0 1.0. The Kokoro model and voice style are Apache-2.0.
+
+https://huggingface.co/hexgrad/Kokoro-82M
+https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/tree/1939ad2a8e416c0acfeecc08a694d14ef25f2231
+https://creativecommons.org/publicdomain/zero/1.0/

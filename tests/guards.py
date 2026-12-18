@@ -1,0 +1,43 @@
+"""Multi-tab regression, workspace isolation and pre-commit document validation."""
+from playwright.sync_api import sync_playwright, expect
+import os
+base=os.getenv('FOLIO_URL','http://127.0.0.1:8765')
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    context=browser.new_context()
+    first=context.new_page()
+    second=context.new_page()
+    for t in [first,second]:
+        t.set_default_timeout(7000)
+        t.goto(base)
+        t.locator('[data-nav="settings"]').first.wait_for()
+    first.locator('[data-nav="settings"]').first.click()
+    first.locator('[data-act="blank"]').click()
+    first.locator('[name=company]').fill("Aurora")
+    first.locator('#modal button[type=submit]').click()
+    expect(first.locator('.orgname')).to_contain_text('Aurora')
+    second.locator('[data-open]').first.click()
+    second.locator('[data-act="approve"]').first.click()
+    expect(second.locator('body')).to_contain_text('another tab',timeout=3500)
+    second.close()
+    first.reload()
+    expect(first.locator('.orgname')).to_contain_text('Aurora')
+    first.locator('[data-nav="documents"]').first.click()
+    first.locator('[data-act="source"]').first.click()
+    first.locator('#modal [name=title]').fill('Too many lines')
+    first.locator('#evidence').set_input_files({'name':'oversized.txt','mimeType':'text/plain','buffer':b'All customer data is encrypted.\n'*1600})
+    expect(first.locator('#modal [name=title]')).to_have_value('oversized.txt')
+    first.locator('#modal button[type=submit]').click()
+    expect(first.locator('#problem')).to_contain_text('1,500')
+    first.reload()
+    first.locator('[data-nav="documents"]').first.click()
+    assert first.locator('[data-edit-source]').count()==0
+    first.set_viewport_size({'width':390,'height':844})
+    first.locator('.top [data-act="toggle"]').click()
+    first.locator('.sidebar .nav[data-nav="settings"]').click()
+    first.locator('[data-act="reset"]').click()
+    first.locator('#modal button[type=submit]').click()
+    first.locator('[data-open]').first.click()
+    assert first.locator('main').bounding_box()['x']==0
+    browser.close()
+    print('Stale tab prevented, invalid source rolled back, mobile gutter checked')
