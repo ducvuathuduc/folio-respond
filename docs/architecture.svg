@@ -124,5 +124,5 @@
 
   <!-- Footer -->
   <text x="72" y="914" font-size="18" fill="#2c3a31"><tspan font-weight="600">Sent to a model</tspan>  the command (up to 400 characters), question labels, instructions and at most one quote per question.</text>
-  <text x="72" y="950" font-size="18" fill="#2c3a31"><tspan font-weight="600">Equal access</tspan>  every model has open weights and every cloud tier is a free tier. "On-device models only" sends nothing.</text>
+  <text x="72" y="950" font-size="18" fill="#2c3a31"><tspan font-weight="600">Equal access</tspan>  every model has open weights and every cloud tier is a free tier. Clearing "Use free cloud models for planning" sends nothing.</text>
 </svg>
