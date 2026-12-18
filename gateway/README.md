@@ -19,7 +19,7 @@ Every response names its tier in the body (`tier`) and in the `x-folio-tier` hea
 | `/api/llm/draft` | POST | Propose a short answer for each item from its one quoted excerpt. An answer that is not a span of the quote comes back as `""`. |
 | `/api/llm/status` | GET | Remaining Groq requests and Workers AI Neurons today. Makes no model call. |
 
-Request bodies are JSON, at most 16 KB. A foreign `Origin` gets 403. Limits: command ≤400 chars, ≤20 questions of ≤300 chars, custom instructions ≤500, ≤8 draft items with quotes ≤600. The full contract is in `.agents/tasks/folio-skydive-2026-12-18/plan.md` §3.1.
+Request bodies are JSON, at most 16 KB. A foreign `Origin` gets 403. Limits: command ≤400 chars, ≤20 questions of ≤300 chars, custom instructions ≤500, ≤8 draft items with quotes ≤600. The request and response contract is enforced in `worker.mjs` and covered by `tests/gateway-*.test.mjs`.
 
 Model output is untrusted. Enums are checked, `keys` are limited to keys present in the request, narration is cut to 140 chars, and any mention of approve, submit, send or share turns the plan into `blocked`. The browser applies a plan only to narrow its own local plan, and a draft only after `groundedSpan` and the existing source, qualifier and expiry checks pass.
 

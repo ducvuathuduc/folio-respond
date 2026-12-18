@@ -100,3 +100,21 @@ Last full run: 18 December 2026, on the committed tree: 147 of 147 node tests; 4
 Documents and workbooks are processed in the browser and stored in IndexedDB in the current browser profile. Clearing the site data removes them. Anyone with access to that profile may read them. When cloud models are on, the gateway sends a command (up to 400 characters), the labels of up to 20 questions and your custom instructions to Groq or Workers AI. A draft request also sends the company name and one already-eligible quote per question. Whole documents and workbooks are never sent. The app is a single-user prototype with no tenant isolation or encrypted team vault. Use synthetic or de-identified evidence for the demo.
 
 Exports and generated text need human verification. The evidence rules are conservative English heuristics. Confirm the recipient, business entity, applicable date and every factual claim. Read the [feature inventory and limits](docs/FEATURES.md) before a real deployment.
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `web/` | The app: command bar, browser agent, review, voice and workbook export (plain ES modules) |
+| `gateway/` | Cloudflare Worker: free-tier LLM gateway with Groq, Workers AI and daily budgets |
+| `cloud/` | In-browser ONNX ranking, answer generation and XLSX handling |
+| `voice/` | On-device Whisper transcription and Kokoro read-back |
+| `extension/` | Chrome extension for filling buyer portals on tabs you grant |
+| `automation/`, `buyer/` | Portal automation and a buyer-portal test site |
+| `integrations/cartesia/` | Optional loopback-only voice adapter, disabled and outside the hosted app |
+| `tests/` | Node, pytest and Playwright suites |
+| `docs/` | Architecture, stack, features, browser agent and submission notes |
+
+## License
+
+Folio Respond is released under the [MIT License](LICENSE), © 2026 Vtech. Bundled models, fonts and libraries keep their own licenses; see the license and notice files next to each one and [docs/TECH-STACK.md](docs/TECH-STACK.md).
