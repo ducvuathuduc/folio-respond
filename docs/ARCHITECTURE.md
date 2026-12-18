@@ -4,6 +4,8 @@ Folio takes a buyer’s Excel security questionnaire, proposes answers from the 
 
 ## Public Cloudflare edition
 
+![Folio browser processing, review and export](architecture.png)
+
 ```mermaid
 flowchart LR
     CDN["Cloudflare Static Assets"] -->|"GET app, fictional samples and model chunks"| WEB
