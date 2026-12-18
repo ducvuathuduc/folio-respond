@@ -11,6 +11,10 @@ flowchart LR
     CDN["Cloudflare Static Assets"] -->|"GET app, fictional samples and model chunks"| WEB
     subgraph DEVICE["Reviewer's browser"]
         WEB["Folio UI and static adapter"] <--> STATE[("IndexedDB")]
+        REQUEST["Typed request or Whisper transcript"] --> PLAN["Bounded command and scope parser"]
+        PLAN --> DOM["Browser form scan · focus · insert · read back"]
+        DOM <--> GUARD
+        DOM -->|"Verified local drafts, gaps and user edits"| HUMAN
         WEB <--> ZIP["Workbook XML and PDF.js"]
         WEB <--> GUARD["Evidence and scope checks"]
         GUARD <--> CPU["ONNX WebAssembly · MiniLM"]
@@ -26,6 +30,8 @@ flowchart LR
 The public build serves only the assets selected in [build_site.py](../build_site.py). It replaces the development HTTP adapter with [in-browser dispatch](../cloud/client.mjs). The same UI, approval state, and sample definitions run in both editions. [Browser XLSX](../cloud/xlsx.mjs) and the [Python workbook implementation](../workbook.py) have separate test suites. The browser implementation uses its own XML parser and serializer, so exact serialized XML equality within the changed sheet is not guaranteed. The public service has no inference endpoint, authentication database or upload store. The model loader reassembles fixed-size parts and verifies SHA-256 before inference. Downloaded answers are ordinary files and cannot be revoked.
 
 ## Local Python edition
+
+The [browser agent](BROWSER-AGENT.md) shares the same DOM driver in both editions. Only the evidence ranking adapter differs. The public and local previews act on an editable form inside Folio. Insertion into another site uses a separately installed extension with origin and field checks. A second, optional Python CLI uses Playwright and a network-isolated copy of a static form. Neither external tool reads an unrestricted private evidence library or submits answers.
 
 ```mermaid
 flowchart LR

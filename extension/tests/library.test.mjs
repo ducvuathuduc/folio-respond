@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { parseLibrary, findAnswers, expiryStatus } from '../library.mjs'
+import { parseLibrary, findAnswers, expiryStatus, matchPortalAnswers } from '../library.mjs'
 
 const sample = {
   format: 'folio-approved-v1',
@@ -52,4 +52,20 @@ test('manifest grants only user-invoked tab access and local storage', async () 
   assert.equal(manifest.optional_host_permissions, undefined)
   assert.equal(manifest.content_scripts, undefined)
   assert.equal(manifest.background, undefined)
+})
+
+test('bulk matching requires a unique complete question and compatible field', () => {
+  const entries = parseLibrary(JSON.stringify(sample)).answers
+  const fields = [
+    { id: 1, label: '  DO   YOU encrypt backups ? *', maxLength: -1, multiline: true },
+    { id: 2, label: 'Encrypt traffic', maxLength: -1, multiline: true },
+    { id: 3, label: entries[1].question, maxLength: 4, multiline: false },
+  ]
+  assert.deepEqual(matchPortalAnswers(fields, entries, '', 0).map(item => item.id), [1])
+  assert.equal(matchPortalAnswers(fields, entries, 'Enterprise', 0).length, 0)
+  assert.equal(matchPortalAnswers(fields, entries, '', Date.parse('2032-01-01')).length, 0)
+  assert.equal(matchPortalAnswers(fields, [...entries, { ...entries[0], segment: 'Other' }], '', 0).length, 0)
+  assert.equal(matchPortalAnswers(fields, [...entries, { ...entries[0], answer: 'Different' }], 'Cloud', 0).length, 0)
+  assert.equal(matchPortalAnswers([fields[0], { ...fields[0], id: 4 }], entries, '', 0).length, 0)
+  assert.equal(matchPortalAnswers(fields, [...entries, { ...entries[0], segment: '' }], 'Cloud', 0).length, 0)
 })

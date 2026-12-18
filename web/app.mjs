@@ -11,13 +11,32 @@ import {library,libraryAction} from './library.mjs'
 import {handoffButtons,handoffAction} from './handoff.mjs'
 import {uploadChoices,intakeAction,copyAnswers} from './intake.mjs'
 import {releasable,extensionPacket,attachments} from './disclosure.mjs'
+import {browserAgent,launcher} from './agent.mjs'
 
 const $=s=>document.querySelector(s)
 const app=$('#app'),modal=$('#modal'),toast=$('#toast')
 const uuid=()=>crypto.randomUUID()
 const fresh=()=>({page:'home',tab:'active',q:'',kbq:'',selected:new Set(),filter:'all',drawer:true})
 let u=fresh(),db,b,toastTimer,delay,submit,activeFile,locked=false
+let firstRun
 const ctx=()=>({db,ui:u,save,render,openBook,notify,escape:esc,icon,form,close,persist,log,sourceDialog,updateSource,validateLibrary,metadata,createBook,busy})
+const agent=browserAgent({
+ db:()=>db, icons,openBook,notify,
+ analyze:async questions=>{
+  if(firstRun)await firstRun
+  await checkCurrent()
+  const sources=db.sources.map(({id,title,text,scope,entity,expires,revision})=>({id,title,text,scope,entity,expires,revision}))
+  return api('draft',{questions,sources,company:db.company})
+ },
+ async commit(snapshot){
+  await store(snapshot)
+  db=snapshot
+ },
+ change:()=>act('try-policy'),
+ portal:()=>form('Work on a buyer website',`<p>The browser demo only edits a local copy. For an actual portal, first review your responses and use <b>Knowledge Base → Portal extension</b> to export eligible answers.</p>
+ <p>Install <a target="_blank" rel="noopener noreferrer" href="https://github.com/ducvuathuduc/folio-respond/tree/main/extension">Folio for Portals</a>, import the file and open the buyer’s page. Scan its labels, review each match, then confirm before filling. A buyer website may save edits automatically.</p>
+ <p>For public static forms, the <a target="_blank" rel="noopener noreferrer" href="https://github.com/ducvuathuduc/folio-respond/tree/main/automation">Playwright runner</a> can stage answers offline. You decide what to submit.</p>`,'Open knowledge base',()=>navigate('knowledge'))
+})
 const voice=createVoice({
  icons,
  get(){
@@ -54,6 +73,7 @@ function debounce(){clearTimeout(delay);delay=setTimeout(()=>save().catch(e=>not
 window.addEventListener('folio-weights',e=>{
  if(locked)$('#busy span').textContent=e.detail
  if($('#welcome-status'))$('#welcome-status').textContent=e.detail
+ if($('#agent-step')&&$('#run-state')?.textContent==='Checking evidence')$('#agent-step').textContent=e.detail
 })
 function icons(){window.lucide.createIcons({attrs:{'stroke-width':1.8}})}
 function close(){if(modal.open)modal.close()}
@@ -86,10 +106,12 @@ modal.addEventListener('submit',async e=>{
  try{await submit(Object.fromEntries(new FormData(e.target)))}catch(err){report(err)}
 })
 function navigate(page){
+ agent.cancel()
  voice.end()
  close();b=null;u={...fresh(),page};render(false)
 }
 function openBook(id,row){
+ agent.cancel()
  voice.end()
  b=db.books.find(v=>v.id===id)
  if(!b)return navigate('home')
@@ -105,7 +127,7 @@ function render(preserve=true){
  }
  let content
  switch(u.page){
-  case 'home':content=home(db,u);break
+  case 'home':content=launcher(db,u)+home(db,u);break
   case 'documents':content=documents(db,u);break
   case 'knowledge':content=library(db,u);break
   case 'tasks':content=tasks(db,u)+handoffButtons(db,u);break
@@ -152,10 +174,22 @@ async function createBook(fields,target=db){
 function workspace(company,demo=false){
  return {company,demo,sources:[],books:[],memory:[],events:[]}
 }
-async function demo(){
+async function demo(early=false){
  const samples=await Promise.all([0,1,2].map(x=>api('sample?variant='+x)))
  db=workspace(samples[0].company,true);db.sources=samples[0].sources
- for(const s of samples.reverse())await createBook({title:s.title,customer:s.customer,data:s.data,filename:s.title+'.xlsx',sheet:'Security',question_col:'B',answer_col:'C',start_row:2,demo:true,owner:'Alex Morgan',submitter:'Sam Lee',segment:'Platform'})
+ db.books=await Promise.all(samples.map(async s=>{
+  const book={id:uuid(),title:s.title,customer:s.customer,data:s.data,filename:s.title+'.xlsx',sheet:'Security',question_col:'B',answer_col:'C',start_row:2,demo:true,owner:'Alex Morgan',submitter:'Sam Lee',segment:'Platform'}
+  book.rows=await api('rows',bookFile(book))
+  return book
+ }))
+ if(early){
+  app.innerHTML=`<section class="first-run"><div class="welcome-brand"><img src="/mark.svg" width="28" height="28" alt="">Folio Respond</div>${launcher(db,{tab:'active',q:'',early:true})}<div class="warm-footer"><span>3 sample files · 16 questions</span><span id="welcome-status">Preparing local evidence…</span></div></section>`
+  icons()
+ }
+ for(const book of db.books){
+   await runDraft(book,book.rows,db.sources,true)
+   log(db,book,'Imported '+book.filename)
+ }
  await save()
 }
 const metadata=(v={})=>`<div class="twocol">${field('Questionnaire name','title',v.title,'required maxlength=100')+field('Customer','customer',v.customer,'required maxlength=100')+field('Owner','owner',v.owner,'maxlength=80')+field('Segment','segment',v.segment,'maxlength=80')+field('Due date','due',v.due,'type=date')+field('Submitter','submitter',v.submitter,'maxlength=80')}</div>`
@@ -535,9 +569,18 @@ matchMedia('(max-width:900px)').addEventListener('change',event=>{
 async function start(){
  try{
   db=await openStorage()
-  if(!db)await busy('Preparing sample questionnaires…',demo)
+  if(!db){
+   firstRun=busy('Preparing sample questionnaires…',()=>demo(true))
+   try{await firstRun}finally{firstRun=null}
+  }
   if(expire(db))await save()
+  const entry=$('#mission')?.value,focus=document.activeElement?.id==='mission',target=$('#agent-target')?.value
   render()
+  if(entry!==undefined&&$('#mission')){
+    $('#mission').value=entry
+    $('#agent-target').value=target
+    if(focus)$('#mission').focus()
+  }
  }catch(e){app.innerHTML=`<div class="empty"><h2>Could not open Folio</h2><p>${esc(e.message)}</p></div>`;console.error(e)}
 }
 start()

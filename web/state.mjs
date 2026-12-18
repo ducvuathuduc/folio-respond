@@ -22,6 +22,7 @@ export function edit(db,b,r,value){
  if(done(r))log(db,b,'Edited response · approval removed',r)
  forget(db,b,r)
  r.answer=value
+ r.manual=true
  r.status='pending'
 }
 export function decide(db,b,r,status,value){

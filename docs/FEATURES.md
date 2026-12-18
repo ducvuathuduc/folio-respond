@@ -4,6 +4,8 @@ The reference is [HyperComply Respond](https://support.securityscorecard.com/hc/
 
 ## Fourteen local views
 
+The questionnaire register includes a [browser agent](BROWSER-AGENT.md). Type a task or speak a short English instruction. Scan, fill within a selected scope, verify actual field values, pause, resume, undo writes, inspect missing evidence and queue follow-up work. You can download a report without the private text of questions or answers. On external portals, the optional Chrome extension offers reviewed batch insertion using the exported answers and a user-selected set of fields.
+
 | View | Implemented actions |
 | --- | --- |
 | Questionnaires | Active, Completed, Needs re-review, collapsible groups, customer/segment search, progress, owner and submitter |

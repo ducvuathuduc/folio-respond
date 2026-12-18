@@ -17,3 +17,6 @@ docs/superpowers/
 voice/tts/chromium-kokoro.wav
 integrations/cartesia/dist/
 *.zip
+
+.dev.vars
+.dev.vars.*

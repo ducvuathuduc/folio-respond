@@ -4,7 +4,11 @@ A founder with a buyer's security questionnaire can find company evidence, check
 
 [Try the live app](https://folio-respond-hetic-26.huynhthanh.workers.dev) · [Architecture](docs/ARCHITECTURE.md) · [Stack and model versions](docs/TECH-STACK.md) · [Submission notes](docs/HETIC.md)
 
-**First visit** — Select **Change policy** and enter a different retention period. Folio identifies the specific rows that cite the policy across three example workbooks. Open one to compare the original and new evidence. Use **Check audit gap** to see why a vendor cannot cite its cloud provider's audit as its own.
+**First visit** — Select **Run agent** or use the microphone and say “Fill the form.” Watch the agent inspect an editable local buyer form, fill supported answers and read them back. Seven of the eight sample questions have supporting evidence. Choose **Inspect gap** to find out why a vendor cannot cite its cloud provider's audit as its own. **Review drafts** hands control back to the founder.
+
+**Try a change** — Select **Change policy** and enter a different retention period. Folio identifies the specific rows that cite the policy across three example workbooks. Open one to compare the original and new evidence.
+
+[Browser agent commands and timings](docs/BROWSER-AGENT.md) · [Chrome extension for actual portals](extension/README.md) · [Playwright for offline staging](automation/README.md)
 
 ![Folio reopens the two affected rows across fictional buyer questionnaires](docs/impact.png)
 

@@ -26,6 +26,21 @@
         <input id="search" aria-label="Search approved answers" type="search" placeholder="Search approved answers">
         <select id="segment" aria-label="Segment" hidden></select>
       </div>
+      <div id="bulk-tools" hidden>
+        <button id="bulk-scan" type="button" class="primary">Fill supported answers</button>
+        <p id="bulk-status" class="subtle" role="status" aria-live="polite"></p>
+        <section id="bulk-review" aria-labelledby="bulk-heading" hidden>
+          <h2 id="bulk-heading">Review portal answers</h2>
+          <p id="bulk-origin" class="subtle"></p>
+          <p id="bulk-warning" class="subtle">The portal may save changes as soon as you approve. Uncheck any answers you want to skip.</p>
+          <ul id="bulk-matches" aria-label="Answers proposed for portal"></ul>
+          <div class="actions bulk-actions">
+            <button id="bulk-cancel" type="button">Cancel</button>
+            <button id="bulk-approve" class="primary" type="button" aria-describedby="bulk-warning bulk-origin">Approve fill</button>
+            <button id="bulk-undo" type="button" hidden>Undo this fill</button>
+          </div>
+        </section>
+      </div>
       <ul id="results" aria-label="Approved answers" hidden></ul>
       <p id="result-count" class="subtle" hidden></p>
       <section id="preview" aria-labelledby="question" hidden>

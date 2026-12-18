@@ -6,6 +6,8 @@ A buyer sends an Excel security questionnaire before signing. Folio Respond find
 
 ## Try the human checkpoint
 
+Choose **Run agent** on the starting page. Folio turns the selected questionnaire into a local, editable form. It scans the controls, reranks the evidence, fills seven supported responses on the default sample and verifies the values. The eighth needs the founder. **Review drafts** takes you to the original worksheet review. For actual websites, the optional [extension](../extension/README.md) uses a separate confirmation before inserting any reviewed answers. [What the agent can and cannot control](BROWSER-AGENT.md)
+
 Open Folio in a current desktop Chromium browser. The first model download can take a moment. The three seeded questionnaires and all named organizations are fictional.
 
 1. Open **Vendor Risk Assessment**. Compare the retention draft to its source. Approve supported claims after review, and record a gap on the SOC 2 question. The available report belongs to Nimbus Hosting. It cannot establish that Atlas Labs has a current report of its own.
@@ -36,6 +38,8 @@ The judge build runs inference on the user’s device using open weights. Cloudf
 **Separate private experiment.** The Cartesia SDK was tried once with neutral synthetic content for a TTS/STT check. That experiment is outside the judge build. The public app makes no Cartesia connection, and neither demo recording uses Cartesia audio.
 
 ## Time-Saved Report
+
+**First draft.** The sample would require seven separate answer insertions using a one-field-at-a-time library. One command filled and verified all seven in the local form, leaving the unsupported eighth question empty. Across two groups of five warm browser runs the median processing times were 237 ms and 246 ms. Initial model and workspace preparation took 29.6 s and 43.7 s. This is an action count and a machine benchmark, separate from the human time estimate below. [Reproduction and raw data](BROWSER-AGENT.md)
 
 The task is to identify, update and review affected answers after a policy revision. The start is an existing set of imported questionnaires with reviewed answers and linked sources. The end is updated, reviewed answers. Both paths have the same download step. Initial setup, model download and first review are outside this comparison.
 

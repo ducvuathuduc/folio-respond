@@ -13,7 +13,7 @@ pages.tasks=['Review tasks','list-checks']
 export function side(db,page){
  const nav=k=>`<button data-nav="${k}" class="nav ${(page==='review'?'home':page)===k?'current':''}" title="${pages[k][0]}" aria-label="${pages[k][0]}">${icon(pages[k][1])}<span>${pages[k][0]}</span></button>`
  return `<aside class="sidebar"><div class="org">${tiny('toggle','Toggle navigation','panel-left-close')}<button class="orgname" data-nav="settings"><span>${esc(db.company)}</span>${icon('chevron-down')}</button></div>
- <div class="sidenav"><div class="brand">${logo}<strong>Respond</strong></div>${Object.keys(pages).slice(0,8).map(nav).join('')}</div>
+ <div class="sidenav"><div class="brand">${logo}<strong>Folio Respond</strong></div>${Object.keys(pages).slice(0,8).map(nav).join('')}</div>
  <div class="footnav">${['tasks','uploads','activity','settings','help'].map(nav).join('')}</div></aside>`
 }
 export function tasks(db,ui){
@@ -55,12 +55,6 @@ export function home(db,ui){
  return `<div class="homebar">${tabs([['active','Active'],['completed','Completed'],['changes','Needs re-review']],tab)}
  <div class="actions">${list.length?`<button class="btn voice-trigger" data-voice="quick" data-id="${list[0].id}" title="Start voice review on the first visible questionnaire">${icon('audio-lines')} Voice review</button>`:''}${search('Search for a questionnaire',q)}<span class="vr"></span>${btn('new','New questionnaire','plus','primary')}</div></div>
  <div class="groups">
- ${db.demo&&tab==='active'&&!q&&!db.hideGuide?`<section class="guide">
- <span class="guide-icon">${icon('git-pull-request-arrow')}</span>
- <div><strong>One policy changed. Which answers are affected?</strong>
- <p>Try a new retention period across three sample workbooks, or inspect a claim that lacks company evidence.</p></div>
- <div class="actions">${btn('try-audit','Check audit gap','','text green')}${btn('try-policy','Change policy','file-pen-line','btn green')}</div>
- ${tiny('hide-guide','Dismiss sample guide','x')}</section>`:''}
  ${group(tab==='completed'?'Completed':'Complete and share',list.filter(b=>ready(db,b)))}${group(tab==='changes'?'Evidence changed':'Ready to review',list.filter(b=>!ready(db,b)))}
  ${list.length?'':`<div class="empty">${icon('inbox')}<h2>${q?'No matching questionnaires':tab==='completed'?'No completed questionnaires':tab==='changes'?'No changes to review':'No active questionnaires'}</h2>${tab==='active'&&!q?btn('new','New questionnaire','plus','primary'):''}</div>`}</div>`
 }

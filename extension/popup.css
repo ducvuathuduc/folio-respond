@@ -52,3 +52,12 @@ label[for="answer"] { font-size: 12px; font-weight: 600; }
 .confirm, #status { background: #e9f3ee; border-radius: 6px; padding: 8px; margin: 8px 0 0; }
 .confirm { flex-wrap: wrap; margin: 4px 0 10px; }
 [data-expired="true"], #status[data-error="true"] { color: #8b2515; }
+#bulk-tools { margin-top: 10px; }
+#bulk-status:empty { display: none; }
+#bulk-matches { max-height: 212px; margin-block: 9px; }
+#bulk-matches li { padding: 7px; border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere; }
+#bulk-matches label { display: flex; align-items: baseline; gap: 6px; font-weight: 650; }
+#bulk-matches input { accent-color: var(--green); }
+#bulk-matches details { margin: 6px 0 0; font-size: 12px; }
+#bulk-matches details p { white-space: pre-wrap; }
+.bulk-actions { flex-wrap: wrap; }

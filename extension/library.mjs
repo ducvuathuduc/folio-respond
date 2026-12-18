@@ -1,6 +1,6 @@
 export const maximumFileSize = 4 * 1024 * 1024
 
-function expiryTime(value) {
+export function expiryTime(value) {
   const match = /^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2}))?$/.exec(value)
   if (!match) return NaN
   const day = Date.parse(match[1])
@@ -68,4 +68,37 @@ export function findAnswers(answers, query, segment) {
     const haystack = normalized([entry.question, entry.answer, entry.sourceTitle, entry.segment].join(' '))
     return terms.every(term => haystack.includes(term))
   })
+}
+
+function questionKey(value) {
+  return value.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim().replace(/\s*\*$/, '').replace(/\s*\?$/, '').trim()
+}
+
+export function matchPortalAnswers(fields, answers, segment, now = Date.now()) {
+  const indexedAnswers = new Map()
+  for (const entry of answers) {
+    if (segment && entry.segment && entry.segment !== segment) continue
+    const key = questionKey(entry.question)
+    const bucket = indexedAnswers.get(key) ?? []
+    bucket.push(entry)
+    indexedAnswers.set(key, bucket)
+  }
+  const labelCounts = new Map()
+  for (const field of fields) {
+    const key = questionKey(field.label)
+    labelCounts.set(key, (labelCounts.get(key) ?? 0) + 1)
+  }
+  const matches = []
+  for (const field of fields) {
+    const key = questionKey(field.label)
+    if (!key || field.occupied || labelCounts.get(key) !== 1) continue
+    const candidates = indexedAnswers.get(key)
+    if (candidates?.length !== 1) continue
+    const [entry] = candidates
+    if (entry.expires && expiryStatus(entry.expires, now) !== 'current') continue
+    if (!field.multiline && /[\r\n]/.test(entry.answer)) continue
+    if (field.maxLength >= 0 && entry.answer.length > field.maxLength) continue
+    matches.push({ ...field, entry })
+  }
+  return matches
 }

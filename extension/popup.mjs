@@ -1,5 +1,6 @@
 import { expiryStatus, findAnswers, maximumFileSize, parseLibrary } from './library.mjs'
 import { portalField } from './portal.mjs'
+import { installBulk } from './popup-bulk.mjs'
 
 const byId = id => document.getElementById(id)
 const file = byId('file')
@@ -24,6 +25,19 @@ let selected = null
 let portal = null
 let portalMessage = 'Focus a text field on the portal and reopen Folio to insert.'
 let busy = false
+let bulkBusy = false
+const resetBulk = installBulk({
+  library: () => library,
+  segment: () => segment.value,
+  lock: value => {
+    bulkBusy = value
+    file.disabled = value
+    clear.disabled = value
+    confirm.disabled = value
+    segment.disabled = value
+    paintActions()
+  },
+})
 
 function status(message = '', error = false) {
   byId('status').textContent = message
@@ -33,7 +47,7 @@ function status(message = '', error = false) {
 function paintActions() {
   const expiry = selected ? expiryStatus(selected.expires) : 'invalid'
   const blocked = expiry === 'expired' || expiry === 'invalid'
-  const usable = selected && !blocked && answer.value.trim() && !busy
+  const usable = selected && !blocked && answer.value.trim() && !busy && !bulkBusy
   copy.disabled = !usable
   insert.disabled = !usable || !portal
   answer.readOnly = blocked
@@ -98,6 +112,7 @@ function paintLibrary() {
   segment.hidden = !segments.length
   search.value = ''
   paintResults()
+  resetBulk()
 }
 
 async function capturePortal() {
@@ -122,6 +137,8 @@ file.addEventListener('change', async () => {
   file.disabled = true
   clear.disabled = true
   busy = true
+  resetBulk()
+  byId('bulk-scan').disabled = true
   paintActions()
   try {
     if (picked.size > maximumFileSize) throw new Error('Choose a Folio JSON file up to 4 MB.')
@@ -137,6 +154,7 @@ file.addEventListener('change', async () => {
     file.disabled = false
     clear.disabled = false
     busy = false
+    byId('bulk-scan').disabled = false
     paintActions()
   }
 })
@@ -153,6 +171,8 @@ confirm.addEventListener('click', async () => {
   file.disabled = true
   confirm.disabled = true
   busy = true
+  resetBulk()
+  byId('bulk-scan').disabled = true
   paintActions()
   try {
     await chrome.storage.local.remove(storageKey)
@@ -165,12 +185,16 @@ confirm.addEventListener('click', async () => {
     file.disabled = false
     confirm.disabled = false
     busy = false
+    byId('bulk-scan').disabled = false
     paintActions()
   }
 })
 
 search.addEventListener('input', paintResults)
-segment.addEventListener('change', paintResults)
+segment.addEventListener('change', () => {
+  paintResults()
+  resetBulk()
+})
 answer.addEventListener('input', paintActions)
 
 copy.addEventListener('click', async () => {
@@ -193,6 +217,8 @@ insert.addEventListener('click', async () => {
   const text = answer.value
   portal = null
   busy = true
+  resetBulk()
+  byId('bulk-scan').disabled = true
   paintActions()
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
@@ -212,6 +238,7 @@ insert.addEventListener('click', async () => {
     status('The portal page is unavailable. Focus the field again or use Copy answer.', true)
   } finally {
     busy = false
+    byId('bulk-scan').disabled = false
     paintActions()
   }
 })

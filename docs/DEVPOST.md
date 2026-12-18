@@ -6,7 +6,7 @@ Folio Respond
 
 ## Elevator pitch
 
-Review buyer security questionnaires against your own policies. When a policy changes, reopen the answers that relied on it and export the reviewed Excel file.
+Tell Folio to fill a buyer’s security form. It checks each field against your policies and stops where the evidence runs out.
 
 ## About
 
@@ -15,6 +15,8 @@ A prospect sends an Excel security questionnaire before they can buy. The founde
 Try the fictional SOC 2 question. Folio finds the hosting provider's evidence and flags that the vendor's own SOC 2 Type II report still needs verification. Record that gap and download the reviewed workbook. Then change the retention policy from 30 to 45 days. Folio queues the two affected answers across the seeded questionnaires. Unrelated approvals stay in place.
 
 ## Try it and inspect the source
+
+Say “Fill the form” or click **Run agent**. On the sample, Folio checks eight questions, writes seven answers into an editable local form, reads each value back and leaves the audit field blank. Inspect the source, pause the run or undo the agent’s writes. Choose **Review drafts** to make the final decisions. The optional Chrome extension requires an extra confirmation before inserting reviewed answers on a real buyer website.
 
 [Free browser demo](https://folio-respond-hetic-26.huynhthanh.workers.dev) · [Public source repository](https://github.com/ducvuathuduc/folio-respond) · [Local installation instructions](https://github.com/ducvuathuduc/folio-respond#run-locally) · [Architecture diagram](https://github.com/ducvuathuduc/folio-respond/blob/main/docs/ARCHITECTURE.md)
 
@@ -27,6 +29,8 @@ For a quick test, choose **Change policy** in the sample workspace and enter you
 Folio finds and ranks source excerpts, proposes wording and flags unsupported claims. The reviewer verifies company scope, source currency and wording before approving an answer or recording a gap. Voice commands can navigate and stage edits. Approval, gap confirmation and export stay on screen. The reviewer chooses what to send to the customer.
 
 ## Time-Saved Report
+
+On the eight-question example, one command replaces seven individual field insertions. In two sets of five warm Chromium runs, median scan-to-readback times were 237 and 246 milliseconds. Initial workspace preparation took 29.6 and 43.7 seconds. These are machine measurements. They exclude the founder’s review. [Reproduction and raw timings](https://github.com/ducvuathuduc/folio-respond/blob/main/docs/BROWSER-AGENT.md)
 
 The seeded set has 16 rows across three workbooks. The retention revision puts two answers in the review queue, one each in **Vendor Risk Assessment** and **Data Protection Review**. Both write to **Security!C3**.
 

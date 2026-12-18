@@ -4,6 +4,8 @@ Folio is a single-user browser application. Its two central dependencies are Spr
 
 ## Browser deployment
 
+The [command parser](../web/agent-command.mjs) routes a deliberately small set of English and Vietnamese requests. The [DOM driver](../web/agent-driver.mjs) checks field identity, detects edits, dispatches native input events and reads back results. The [agent](../web/agent.mjs) calls the ranking model, checks evidence and leaves the decision to the reviewer. The optional [Playwright runner](../automation/README.md) and [Manifest V3 extension](../extension/README.md) work from approved reference exports. No paid computer-use model is in the runtime.
+
 The Cloudflare version runs on the reviewer's device with ONNX Runtime Web 1.31.1, Hugging Face Tokenizers 0.2.0 for FLAN-T5, WordPiece encoding for MiniLM, fflate 0.8.4 and PDF.js 6.5.438. The [lockfile](../cloud/package-lock.json) pins the browser packages. [Static assets](https://developers.cloudflare.com/workers/static-assets/) are served over HTTPS. The [per-file limit](https://developers.cloudflare.com/workers/platform/limits/) is 25 MiB, so larger models ship in chunks of up to 20 MiB. The deployed MiniLM uses the [23,200,716 byte quantized checkpoint](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2/blob/233902d25c440f23af6f7d6e94d2946bac0bee0a/onnx/model_quint8_avx2.onnx). The full-size weight below belongs to the Python version. [WASM](https://onnxruntime.ai/docs/tutorials/web/env-flags-and-session-options.html) uses a single thread to avoid cross-origin isolation requirements. The model can take several seconds to load and large jobs may block the UI. [Static setup and checks](../README.md)
 
 ## Runtime and dependencies
