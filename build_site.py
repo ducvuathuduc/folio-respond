@@ -30,6 +30,10 @@ VENDOR = {
 def build(dest):
     fetch_models.browser_ranker()
     dest.mkdir(exist_ok=True,parents=True)
+    shutil.copyfile(ROOT/'web/readback.mjs',dest/'readback.mjs')
+    (dest/'readback').mkdir(exist_ok=True)
+    for name in ('da9b32a5e9d25a8a94badc59','5e2696022008ee73be893648','64866decf3f9c9f72ecad162'):
+        shutil.copyfile(ROOT/f'web/readback/{name}.wav',dest/f'readback/{name}.wav')
     for name in ['docmanager.mjs','docmanager.css','library.mjs','library.css','handoff.mjs','handoff.css','intake.mjs','intake.css','disclosure.mjs','multisheet.mjs']:
         shutil.copyfile(ROOT/'web'/name,dest/name)
     for component in ("tts", "asr"):

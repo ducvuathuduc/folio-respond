@@ -8,7 +8,7 @@ A founder with a buyer's security questionnaire can find company evidence, check
 
 ![Folio reopens the two affected rows across fictional buyer questionnaires](docs/impact.png)
 
-**Try voice without a microphone** — Choose **Voice review**, then **Try audio sample**. Whisper transcribes the selected WAV in your browser. “Next question” opens the retention question. “Next gap” finds a claim without sufficient evidence. Choose **Read aloud** to hear the current item with Kokoro. All judgment and file delivery remain manual. Voice assets download on first use.
+**Try voice without a microphone** — Choose **Voice review**, then **Try audio sample**. Whisper transcribes the selected WAV in your browser. “Next question” opens the retention question. “Next gap” finds a claim without sufficient evidence. Choose **Read aloud** to hear the current item with Kokoro. Three exact, unedited example passages at normal speed have labeled, pre-rendered Kokoro audio. Change the answer, choose another speed or read a source to run live synthesis. All judgment and file delivery remain manual. Voice assets download on first use.
 
 ## Try the changed-input demo
 

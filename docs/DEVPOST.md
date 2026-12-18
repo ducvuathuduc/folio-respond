@@ -22,6 +22,8 @@ Open **Vendor Risk Assessment**, compare the retention draft with its cited poli
 
 ## Human Judgment
 
+For a quick test, choose **Change policy** in the sample workspace and enter your own number of days. Folio reports which cells depend on that document. The displayed milliseconds measure only the refresh. **Voice review** accepts real speech or a bundled command recording. Three unchanged demo passages have labeled, pre-rendered Kokoro playback at normal speed. Change the speed or response to trigger live synthesis.
+
 Folio finds and ranks source excerpts, proposes wording and flags unsupported claims. The reviewer verifies company scope, source currency and wording before approving an answer or recording a gap. Voice commands can navigate and stage edits. Approval, gap confirmation and export stay on screen. The reviewer chooses what to send to the customer.
 
 ## Time-Saved Report

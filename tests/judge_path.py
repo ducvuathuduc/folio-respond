@@ -21,6 +21,9 @@ with sync_playwright() as p:
     page.locator('#modal [type=submit]').click()
     expect(page.locator('#modal')).to_contain_text('17 days',timeout=20000)
     expect(page.locator('#modal [data-jump]')).to_have_count(2)
+    timing=page.locator('[data-impact-ms]')
+    assert timing.count()==1 and float(timing.get_attribute('data-impact-ms'))>0
+    print('Impact refresh',timing.inner_text(),flush=True)
     page.screenshot(path=out/'judge-result.png')
     page.locator('#modal [data-jump]').first.click()
     row=page.locator('[data-status=stale]').first

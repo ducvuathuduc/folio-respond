@@ -12,7 +12,7 @@ Open Folio in a current desktop Chromium browser. The first model download can t
 2. Complete and download the workbook. On the **Security** worksheet, check **C3** for the 30-day retention answer and **C5** for the recorded audit gap.
 3. In **Documents**, change the retention policy from 30 to 45 days. In **Needs re-review**, look for the retention answer in both **Vendor Risk Assessment** and **Data Protection Review**. Compare the old and current evidence. The approved encryption answer stays approved. Review the updated retention answer and download again to check **C3**.
 
-Voice review is optional. Play a question or its evidence aloud, or use the microphone for an English review command. The entire workflow is available by keyboard and mouse.
+Voice review is optional. Play a question or its evidence aloud, or use the microphone for an English review command. The entire workflow is available by keyboard and mouse. Three synthetic example commands are transcribed live. To reduce the initial download, three exact sample passages have labeled Kokoro recordings at 1×. Choose 1.15× or change the wording for live speech synthesis. The demo video contains a separate replay of the app's own audio and shortened waits. It is not a latency benchmark.
 
 ## Human Judgment
 
@@ -38,6 +38,8 @@ The judge build runs inference on the user’s device using open weights. Cloudf
 ## Time-Saved Report
 
 The task is to identify, update and review affected answers after a policy revision. The start is an existing set of imported questionnaires with reviewed answers and linked sources. The end is updated, reviewed answers. Both paths have the same download step. Initial setup, model download and first review are outside this comparison.
+
+To inspect the computational step yourself, select **Change policy** on the sample dashboard. The result shows the actual elapsed milliseconds on your device from submitting the new value through local saved-state refresh and identifying the affected rows. This excludes the human review and cannot be used as a measure of total time saved.
 
 The seeded set has 16 rows. **Vendor Risk Assessment** has eight, **Data Protection Review** has five, and **Identity and Assurance Review** has three. Revising the retention source queues the two linked answers, both in **Security!C3**. The remaining 14 rows have no retention dependency. This is a count of the rows sent to re-review, with elapsed human time still unmeasured. [Fixture source](../sample.py)
 

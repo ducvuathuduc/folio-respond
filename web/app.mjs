@@ -310,10 +310,13 @@ async function act(name,el){
     const days=Number(f.days)
     if(!Number.isInteger(days)||days===Number(original)||days<1||days>3650)throw Error('Enter a different number from 1 to 3650.')
     const text=source.text.replace(/\d+ days?\b/i,days+(days===1?' day':' days'))
+    const started=performance.now()
     await updateSource({...source,text})
     const affected=links.filter(link=>db.books.find(book=>book.id===link.id)?.rows.some(row=>row.row===link.row&&row.status==='stale'))
+    const elapsed=Math.max(1,Math.round(performance.now()-started))
     form('Review the affected answers',`<div class="warning"><strong>${esc(original)} days → ${days} ${days===1?'day':'days'}</strong><p>${esc(text)}</p></div>
      <p>${affected.length} of ${db.books.reduce((n,item)=>n+item.rows.length,0)} answers directly cited the previous policy. Recheck each one before exporting.</p>
+     <small data-impact-ms="${elapsed}">Evidence refresh · ${elapsed.toLocaleString('en-US')} ms on this device · human review excluded</small>
      <div class="impact">${affected.map(a=>`<button type="button" data-jump="${esc(a.id)}" data-row="${a.row}"><b>${esc(a.title)}</b>${esc(a.cell)} ${icon('arrow-up-right')}</button>`).join('')}</div>`)
    })
  }

@@ -3,6 +3,7 @@ import {parseIntent} from './voice-intent.mjs'
 import {binding,canUse,target,script} from './voice-policy.mjs'
 import {esc,icon} from './ui.mjs'
 import {configure} from './voice-provider.mjs'
+import {sampleFile,playRendered} from './readback.mjs'
 
 const $=selector=>document.querySelector(selector)
 const label='On device'
@@ -144,6 +145,13 @@ export function createVoice(host){
   const turn=begin('Preparing speech…')
   speaking=true;render()
   try{
+   const clip=!provider&&sampleFile(passage,now().book.demo,rate)
+   if(clip){
+    try{
+     await playRendered(clip,turn.signal,turn.onProgress)
+     return finish(turn,'Playback finished · pre-rendered Kokoro sample')
+    }catch{if(!turn.valid())return}
+   }
    await engine().speak(passage,{rate,signal:turn.signal,onProgress:turn.onProgress,onWord:({word})=>{
     if(!turn.valid())return
     show('Playing speech…')

@@ -14,6 +14,8 @@ with sync_playwright() as p:
     page.set_default_timeout(90000)
     failures=[]
     bad=[]
+    fetched=[]
+    page.context.on('request',lambda req:fetched.append(req.url))
     page.on('pageerror',lambda e:failures.append(str(e)))
     page.on('request',lambda req:bad.append(req.url) if req.url.startswith('http') and (urlsplit(req.url).netloc!=urlsplit(base).netloc or (base.startswith('https') and req.method!='GET')) else None)
     page.on('response',lambda res:print('HTTP',res.status,res.url,flush=True) if res.status>=400 else None)
@@ -44,11 +46,17 @@ with sync_playwright() as p:
         start=time.monotonic()
         press('play')
         expect(page.locator('#voice-status')).to_contain_text('Playback finished',timeout=130000)
+        expect(page.locator('#voice-status')).to_contain_text('pre-rendered')
         played=page.evaluate('outputAudio')
         assert any(length>0.5 and amplitude>0.015 for length,amplitude in played),played
-        print('Kokoro playback',round(time.monotonic()-start,2),played,flush=True)
+        assert not any('/tts/kokoro-' in x for x in fetched)
+        assert any('/readback/' in x for x in fetched)
+        print('Kokoro sample playback',round(time.monotonic()-start,2),played,flush=True)
+        page.locator('[data-review]').nth(1).locator('[data-answer]').fill('Review this answer with Morgan.')
         press('play')
-        expect(page.locator('#voice-status')).to_contain_text('Playing',timeout=35000)
+        expect(page.locator('#voice-status')).to_contain_text('Playing',timeout=130000)
+        assert any('/tts/kokoro-' in x for x in fetched),fetched
+        assert len(page.evaluate('outputAudio'))>len(played)
         press('end')
         assert not page.locator('#voice-bar').count()
         press('open')
